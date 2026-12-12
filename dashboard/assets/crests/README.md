@@ -32,14 +32,20 @@ For each of the 80 clubs in the 2015/16 data the script:
 
 1. maps the club to its English Wikipedia article (a fixed, hand-checked list in the script) and reads
    the matching Wikidata item;
-2. checks that the item is a football club in the league's country, so a namesake is never used;
-3. takes the item's *logo image* (P154) file, which can only be on Wikimedia Commons. Commons hosts only
-   freely licensed or public-domain files, so fair-use logos are never downloaded;
-4. reads the file's licence, author and source page, and skips files with no licence entry;
-5. saves a 128 px optimised PNG as `<slug>.png` (for example `leicester-city.png`).
+2. checks that the item is a football club (or that the article has a football club infobox) in the
+   league's country, so a namesake is never used;
+3. takes the crest from the first source that has one:
+   - the item's *logo image* (P154) on Wikimedia Commons, when it is freely licensed;
+   - otherwise the crest in the `{{Infobox football club}}` of that same Wikipedia article. These are
+     usually non-free logos and are recorded as such. `--free-only` turns this step off;
+4. checks that the download is a real image and saves it as `<slug>.png`, trimmed and centred on a
+   transparent 128 x 128 square so every crest has the same size (aspect ratio kept).
+
+Crests from earlier runs are kept and resized to the same square without downloading them again.
 
 It also writes `ATTRIBUTION.md` (club, file, licence, author, source link for every crest),
-`crests.json` (the same as data) and `contact_sheet.png` (every crest with its club name). Look at
+`crests.json` (the same as data) and `contact_sheet.png` (all 80 clubs with their names, and MISSING
+for any club without a crest). Look at
 the contact sheet before presenting: if any crest is wrong, delete that file and the club falls back
 to the initials badge.
 
@@ -50,8 +56,10 @@ Clubs that fail a check are listed at the end of `ATTRIBUTION.md` and keep the i
 - The dashboard reads these files from disk and embeds them, so it makes no web request when it loads
   and works offline.
 - Wikidata lists the club's current logo, which can differ from the badge used in 2015/16.
-- Crests are also trademarks of their clubs. They are used here only to identify the clubs in a
-  non-commercial student project, which implies no endorsement.
+- **Trademarks:** club crests are trademarks, and most are copyrighted logos of their clubs. They are used
+  here only to identify the clubs in a non-commercial academic project, which implies no endorsement or
+  affiliation. Files marked non-free in `ATTRIBUTION.md` are not freely licensed and should not be reused
+  outside this project. This repository is public, so committing these files publishes them.
 - Files can also be added by hand as `<slug>.svg`, `<slug>.png` or `<slug>.webp`. List the slugs with:
 
 ```powershell

@@ -164,7 +164,7 @@ def offline(monkeypatch):
     """Fake Wikidata/Commons answers per club; anything unexpected fails the test."""
     calls = {"resolve": []}
     country = {lg: sorted(c)[0] for lg, c in fc.COUNTRIES.items()}
-    behaviour = {}  # team -> "ok" | "net" | "not_club" | "no_licence" | "bad_image"
+    behaviour = {}  # team -> "ok" | "net" | "not_club" | "no_licence" | "no_p154" | "no_infobox" | "bad_image"
 
     def resolve(article):
         team = next(t for t, (_, art) in fc.CLUB_ARTICLES.items() if art == article)
@@ -175,10 +175,23 @@ def offline(monkeypatch):
         claims = _club_claims(country[fc.CLUB_ARTICLES[team][0]])
         if how == "not_club":
             claims["P31"] = [_claim({"id": "Q515"})]
+        if how in ("no_p154", "no_infobox"):
+            del claims["P154"]
         calls["current"] = how
         return f"Q{len(calls['resolve'])}", claims
 
-    def file_info(name, width):
+    def article_wikitext(article):
+        calls.setdefault("wikitext", []).append(article)
+        if calls["current"] in ("not_club", "no_infobox"):
+            return "Some article with no infobox."
+        return "{{Infobox football club\n| clubname = X\n| image = [[File:Club crest 2016.svg|200px]]\n}}"
+
+    def file_info(name, width, api=fc.COMMONS_API):
+        calls.setdefault("files", []).append((name, api))
+        if api == fc.EN_API:
+            return {"thumb": "https://upload.wikimedia.org/w.png", "page": "https://en.wikipedia.org/wiki/File:W",
+                    "license": "", "license_url": "", "artist": "unknown", "credit": "", "usage_terms": "",
+                    "non_free": "true"}
         lic = "" if calls["current"] == "no_licence" else "CC BY-SA 4.0"
         return {"thumb": "https://upload.wikimedia.org/c.png", "page": "https://commons.wikimedia.org/wiki/File:C",
                 "license": lic, "license_url": "", "artist": "Someone", "credit": "", "usage_terms": "",
@@ -189,6 +202,7 @@ def offline(monkeypatch):
 
     monkeypatch.setattr(fc, "resolve", resolve)
     monkeypatch.setattr(fc, "file_info", file_info)
+    monkeypatch.setattr(fc, "article_wikitext", article_wikitext)
     monkeypatch.setattr(fc, "get_bytes", get_bytes)
     monkeypatch.setattr(fc, "_sleep", lambda s: None)
     return calls, behaviour
@@ -200,20 +214,24 @@ def _run(tmp_path, *teams, extra=()):
 
 def test_one_failure_does_not_stop_the_run(tmp_path, offline, capsys):
     calls, behaviour = offline
-    behaviour.update({"Barcelona": "net", "Juventus": "not_club", "Lyon": "no_licence", "Arsenal": "bad_image"})
-    code = _run(tmp_path, "Leicester City", "Barcelona", "Juventus", "Lyon", "Arsenal", "AS Roma")
+    behaviour.update({"Barcelona": "net", "Juventus": "not_club", "Lyon": "no_licence", "Arsenal": "bad_image",
+                      "Lille": "no_infobox"})
+    code = _run(tmp_path, "Leicester City", "Barcelona", "Juventus", "Lyon", "Arsenal", "AS Roma", "Lille")
     assert code == 1  # network failures make the exit code non-zero so a re-run is obvious
     rows = {r["team"]: r for r in json.loads((tmp_path / "crests.json").read_text(encoding="utf-8"))}
-    assert set(rows) == {"Leicester City", "AS Roma"}
-    assert (tmp_path / "leicester-city.png").exists() and (tmp_path / "as-roma.png").exists()
-    for slug in ("barcelona", "juventus", "lyon", "arsenal"):
+    assert set(rows) == {"Leicester City", "AS Roma", "Lyon"}
+    assert rows["Lyon"]["source_kind"] == "English Wikipedia infobox"   # Commons file not free -> infobox
+    assert "fair use" in rows["Lyon"]["license"] and rows["Lyon"]["commons_file"] == "Club crest 2016.svg"
+    assert rows["AS Roma"]["source_kind"].startswith("Wikimedia Commons")
+    for slug in ("barcelona", "juventus", "arsenal", "lille"):
         assert not (tmp_path / f"{slug}.png").exists()  # nothing unverified is kept
     att = (tmp_path / "ATTRIBUTION.md").read_text(encoding="utf-8")
     assert "Juventus" in att and "Barcelona" in att and "re-run" in att
     out = capsys.readouterr().out
-    assert "/6] Barcelona: checking" in out and "FAILED" in out and "skip" in out
+    assert "/7] Barcelona: checking" in out and "FAILED" in out and "skip" in out
     with Image.open(tmp_path / "leicester-city.png") as im:
-        assert max(im.size) <= 128
+        assert im.size == (128, 128) and im.mode == "RGBA"
+    assert (tmp_path / "contact_sheet.png").exists()
 
 
 def test_rerun_resumes_and_only_retries_what_failed(tmp_path, offline, capsys):
@@ -271,3 +289,66 @@ def test_unreachable_api_stops_early_with_hints(tmp_path, monkeypatch, capsys):
 
 def test_unknown_team_name_is_rejected(tmp_path):
     assert fc.main(["--out", str(tmp_path), "--no-preflight", "--only", "Leicester"]) == 2
+
+
+def test_free_only_skips_the_wikipedia_fallback(tmp_path, offline):
+    calls, behaviour = offline
+    behaviour["Lyon"] = "no_p154"
+    _run(tmp_path, "Lyon", extra=["--free-only"])
+    assert not (tmp_path / "lyon.png").exists()
+    _run(tmp_path, "Lyon")
+    assert (tmp_path / "lyon.png").exists()
+
+
+def test_infobox_crest_parsing():
+    box = "{{Infobox football club\n| clubname = Leicester City\n| image = @\n| ground = King Power\n}}"
+    assert fc.infobox_crest(box.replace("@", "Leicester City crest.svg")) == "Leicester City crest.svg"
+    assert fc.infobox_crest(box.replace("@", "[[File:Leicester_City_crest.svg|200px|upright]]")) == "Leicester City crest.svg"
+    assert fc.infobox_crest(box.replace("@", "File:Crest.png")) == "Crest.png"
+    assert fc.infobox_crest(box.replace("@", "<!-- old: X.svg --> New.svg")) == "New.svg"
+    assert fc.infobox_crest(box.replace("@", "")) is None
+    assert fc.infobox_crest("{{Infobox stadium\n| image = Stadium.jpg\n}}") is None   # not a club infobox
+    assert fc.has_football_infobox(box) and not fc.has_football_infobox("{{Infobox settlement}}")
+
+
+def test_square_normalising_keeps_aspect_ratio():
+    wide = io.BytesIO()
+    Image.new("RGBA", (400, 200), (10, 120, 200, 255)).save(wide, "PNG")
+    with Image.open(io.BytesIO(fc.to_png(wide.getvalue(), 128))) as im:
+        assert im.size == (128, 128)
+        assert im.getbbox() == (0, 32, 128, 96)   # 2:1 image centred, transparent above and below
+
+
+def test_earlier_crests_are_normalised_without_download(tmp_path, offline):
+    calls, _ = offline
+    _run(tmp_path, "Juventus")
+    small = io.BytesIO()
+    Image.new("RGBA", (60, 90), (0, 0, 0, 255)).save(small, "PNG")
+    (tmp_path / "juventus.png").write_bytes(small.getvalue())   # like a crest from the earlier version
+    calls["resolve"].clear()
+    _run(tmp_path, "Juventus")
+    assert calls["resolve"] == []
+    with Image.open(tmp_path / "juventus.png") as im:
+        assert im.size == (128, 128)
+
+
+# ------------------------------------------------------------ committed crests ----
+
+def test_all_80_crests_exist_and_open():
+    """Once crests are committed, every club must have a valid, attributed crest image."""
+    found = [p for p in fc.OUT.glob("*.png") if p.stem in {clubs.slug(t) for t in clubs.CLUBS}]
+    if not found:
+        pytest.skip("no crests committed yet (run scripts/fetch_crests.py)")
+    missing = [t for t in clubs.CLUBS if not (fc.OUT / f"{clubs.slug(t)}.png").exists()]
+    assert not missing, f"no crest for: {missing}"
+    rows = fc.load_previous(fc.OUT)
+    for team in clubs.CLUBS:
+        path = fc.OUT / f"{clubs.slug(team)}.png"
+        with Image.open(path) as im:
+            im.verify()
+        with Image.open(path) as im:
+            assert im.size[0] >= 32 and im.size[1] >= 32
+        assert team in rows, f"{team} has a crest but no source/attribution in crests.json"
+        assert rows[team]["source"].startswith("http")
+    # the dashboard uses the real file, not the initials badge
+    assert clubs.crest_uri.__wrapped__("Leicester City").startswith("data:image/png")

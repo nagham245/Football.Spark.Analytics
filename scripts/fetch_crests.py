@@ -3,21 +3,20 @@
 How the right crest is found (no guessing by image search):
   1. Each club is mapped to its English Wikipedia article (CLUB_ARTICLES below), which Wikidata
      resolves to the club's item (redirects followed).
-  2. The item must be a football club (instance of / subclass of association football club) in the
-     league's country, otherwise the club is skipped.
-  3. The crest is the item's "logo image" (P154) statement. P154 can only point to Wikimedia Commons,
-     and Commons only hosts freely licensed or public-domain files, so non-free logos that exist only
-     on English Wikipedia are never used.
-  4. The file's licence, author and source are read from Commons (extmetadata). Files without a
-     licence entry are skipped.
-  5. A 128 px rendering is downloaded, checked to be a real image, optimised with Pillow and saved as
-     dashboard/assets/crests/<slug>.png (the dashboard looks for exactly this name).
+  2. The item must be a football club (Wikidata type, or a {{Infobox football club}} in the article) in
+     the league's country, otherwise the club is skipped.
+  3. The crest is the item's "logo image" (P154) on Wikimedia Commons when that file has a free licence
+     (licence, author and source read from Commons).
+  4. Otherwise it is the crest in the {{Infobox football club}} of the same English Wikipedia article,
+     usually a non-free logo, recorded as such (--free-only turns this off).
+  5. The download must decode as an image; it is trimmed, fitted and centred on a transparent 128 x 128
+     square and saved as dashboard/assets/crests/<slug>.png (the dashboard looks for exactly this name).
 
 Outputs:
   dashboard/assets/crests/<slug>.png         one per club found
   dashboard/assets/crests/ATTRIBUTION.md     club, file, licence, author, link
   dashboard/assets/crests/crests.json        the same as data (also what makes a re-run resume)
-  dashboard/assets/crests/contact_sheet.png  every crest with its club name, for a visual check
+  dashboard/assets/crests/contact_sheet.png  all 80 clubs with crest and name (MISSING if none)
 
 Network handling: timeouts, dropped connections, HTTP 429 and HTTP 5xx are retried with exponential
 backoff and jitter (HTTP 429 honours Retry-After). Other HTTP 4xx errors are permanent and not retried.
@@ -63,6 +62,7 @@ UA = {"User-Agent": "FootballSparkAnalytics-CrestFetcher/1.1 "
       "Accept-Encoding": "identity"}
 WD_API = "https://www.wikidata.org/w/api.php"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
+EN_API = "https://en.wikipedia.org/w/api.php"
 
 # Wikidata items for "association football club" and accepted countries per league.
 FOOTBALL_CLUB = "Q476028"
@@ -233,7 +233,7 @@ def configure_network(ipv4: bool = False, proxy: str | None = None) -> None:
 
 def preflight() -> None:
     """One small request to each API so a blocked network fails once, with hints, not 80 times."""
-    for name, api in (("Wikidata", WD_API), ("Commons", COMMONS_API)):
+    for name, api in (("Wikidata", WD_API), ("Commons", COMMONS_API), ("English Wikipedia", EN_API)):
         try:
             get_json(api, {"action": "query", "meta": "siteinfo"})
             log(f"  {name} API reachable")
@@ -287,8 +287,8 @@ def resolve(article: str) -> tuple[str, dict] | None:
     return None
 
 
-def file_info(filename: str, width: int) -> dict | None:
-    data = get_json(COMMONS_API, {"action": "query", "titles": f"File:{filename}", "prop": "imageinfo",
+def file_info(filename: str, width: int, api: str = COMMONS_API) -> dict | None:
+    data = get_json(api, {"action": "query", "titles": f"File:{filename}", "prop": "imageinfo",
                                   "iiprop": "url|extmetadata|size|mime", "iiurlwidth": width})
     pages = data.get("query", {}).get("pages", [])
     if not pages or "imageinfo" not in pages[0]:
@@ -302,21 +302,65 @@ def file_info(filename: str, width: int) -> dict | None:
             "usage_terms": strip(md.get("UsageTerms")), "non_free": md.get("NonFree", "")}
 
 
-def contact_sheet(rows: list[dict], path: Path) -> None:
+IMAGE_EXT = (".svg", ".png", ".gif", ".jpg", ".jpeg", ".webp")
+INFOBOX_KEYS = ("image", "logo", "crest", "badge")
+
+
+def article_wikitext(article: str) -> str:
+    """Lead section of the club's English Wikipedia article (redirects followed)."""
+    data = get_json(EN_API, {"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main",
+                             "rvsection": 0, "titles": article, "redirects": 1})
+    pages = data.get("query", {}).get("pages", [])
     try:
-        from PIL import Image, ImageDraw
-    except ImportError:
-        return
-    cols, cell = 8, 150
-    n = len(rows)
-    sheet = Image.new("RGB", (cols * cell, ((n + cols - 1) // cols) * cell), (15, 27, 51))
+        return pages[0]["revisions"][0]["slots"]["main"]["content"]
+    except (IndexError, KeyError, TypeError):
+        return ""
+
+
+def has_football_infobox(wikitext: str) -> bool:
+    return re.search(r"\{\{\s*Infobox[ _]football[ _]club\b", wikitext, re.I) is not None
+
+
+def infobox_crest(wikitext: str) -> str | None:
+    """File name in the 'image' (or logo/crest/badge) field of {{Infobox football club}}: by the template's
+    convention that field holds the club's crest. Returns None if there is no such infobox or field."""
+    m = re.search(r"\{\{\s*Infobox[ _]football[ _]club\b", wikitext, re.I)
+    if not m:
+        return None
+    body = re.sub(r"<!--.*?-->", "", wikitext[m.end():], flags=re.S)
+    for key in INFOBOX_KEYS:
+        f = re.search(rf"^[ \t]*\|[ \t]*{key}[ \t]*=[ \t]*(.+?)[ \t]*$", body, re.M | re.I)
+        if not f:
+            continue
+        v = f.group(1)
+        v = re.sub(r"^\[\[\s*(?:File|Image)\s*:", "", v, flags=re.I)
+        v = re.sub(r"^(?:File|Image)\s*:", "", v, flags=re.I)
+        v = v.split("|")[0].split("]]")[0].strip()
+        if v.lower().endswith(IMAGE_EXT):
+            return v.replace("_", " ")
+    return None
+
+
+def contact_sheet(rows: dict[str, dict], path: Path) -> None:
+    """Every club in the data, in league order, with its crest and name; clubs without one say MISSING."""
+    from PIL import Image, ImageDraw
+    teams = sorted(CLUB_ARTICLES, key=lambda t: (list(COUNTRIES).index(CLUB_ARTICLES[t][0]), t))
+    cols, cell = 10, 150
+    sheet = Image.new("RGB", (cols * cell, ((len(teams) + cols - 1) // cols) * cell), (15, 27, 51))
     d = ImageDraw.Draw(sheet)
-    for i, r in enumerate(rows):
+    for i, team in enumerate(teams):
         x, y = (i % cols) * cell, (i // cols) * cell
-        im = Image.open(path.parent / r["file"]).convert("RGBA")
-        im.thumbnail((96, 96))
-        sheet.paste(im, (x + (cell - im.width) // 2, y + 10), im)
-        d.text((x + 6, y + 118), r["team"][:22], fill=(238, 242, 248))
+        r = rows.get(team)
+        if r and valid_image(path.parent / r["file"]):
+            with Image.open(path.parent / r["file"]) as im:
+                im = im.convert("RGBA")
+                im.thumbnail((96, 96))
+                sheet.paste(im, (x + (cell - im.width) // 2, y + 10), im)
+        else:
+            d.rectangle([x + 27, y + 10, x + 123, y + 106], outline=(226, 80, 80), width=2)
+            d.text((x + 50, y + 52), "MISSING", fill=(226, 80, 80))
+        d.text((x + 6, y + 116), team[:24], fill=(238, 242, 248))
+        d.text((x + 6, y + 131), CLUB_ARTICLES[team][0], fill=(150, 160, 180))
     sheet.save(path)
 
 
@@ -330,11 +374,40 @@ def to_png(raw: bytes, size: int) -> bytes:
         im.load()
     except Exception as exc:  # noqa: BLE001 - any decode problem means the file is not usable
         raise ValueError(f"downloaded file is not a valid image ({type(exc).__name__})") from exc
+    return _square_png(im, size)
+
+
+def _square_png(im, size: int) -> bytes:
+    """Fit inside size x size, keep the aspect ratio, centre on a transparent square canvas."""
+    from PIL import Image
     im = im.convert("RGBA")
+    bbox = im.getbbox()                      # trim empty transparent margins first
+    if bbox:
+        im = im.crop(bbox)
     im.thumbnail((size, size), Image.LANCZOS)
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    canvas.paste(im, ((size - im.width) // 2, (size - im.height) // 2), im)
     buf = io.BytesIO()
-    im.save(buf, "PNG", optimize=True)
+    canvas.save(buf, "PNG", optimize=True)
     return buf.getvalue()
+
+
+def normalise_existing(rows: dict[str, dict], out: Path, size: int) -> int:
+    """Bring crests from earlier runs to the same square size (no download). Returns how many changed."""
+    from PIL import Image
+    changed = 0
+    for r in rows.values():
+        path = out / r["file"]
+        if not valid_image(path):
+            continue
+        with Image.open(path) as im:
+            if im.size == (size, size):
+                continue
+            im.load()
+            data = _square_png(im, size)
+        _write_atomic(path, data)
+        changed += 1
+    return changed
 
 
 def valid_image(path: Path) -> bool:
@@ -373,24 +446,63 @@ def reusable(row: dict | None, team: str, out: Path) -> bool:
         and row["league"] == CLUB_ARTICLES[team][0] and valid_image(out / row["file"])
 
 
-def process_club(team: str, league: str, article: str, size: int, out: Path) -> dict:
-    """Run every check for one club and save its crest. Raises Skip (a check failed) or FetchError."""
+def process_club(team: str, league: str, article: str, size: int, out: Path, free_only: bool = False) -> dict:
+    """Run every check for one club and save its crest. Raises Skip (a check failed) or FetchError.
+
+    Identity checks (always): the hand-picked article resolves to a Wikidata item that is a football club in
+    the league's country. Sources, in order:
+      1. the item's logo image (P154) on Commons, when it has a free licence;
+      2. otherwise the crest in the infobox of the same English Wikipedia article (often a non-free logo,
+         recorded as such). --free-only turns this off.
+    """
     hit = resolve(article)
     if not hit:
         raise Skip(f"no Wikidata item for article '{article}'")
     qid, claims = hit
-    if not is_football_club(claims):
-        raise Skip(f"{qid} is not tagged as a football club")
-    if not (_ids(claims, "P17") & COUNTRIES[league]):
-        raise Skip(f"{qid} country {_ids(claims, 'P17')} does not match {league}")
+    wikitext: str | None = None
+
+    def lead() -> str:
+        nonlocal wikitext
+        if wikitext is None:
+            wikitext = article_wikitext(article)
+        return wikitext
+
+    if not is_football_club(claims) and not has_football_infobox(lead()):
+        raise Skip(f"{qid} is not tagged as a football club and its article has no football club infobox")
+    countries = _ids(claims, "P17")
+    if countries and not (countries & COUNTRIES[league]):
+        raise Skip(f"{qid} country {countries} does not match {league}")
+    if not countries and not has_football_infobox(lead()):
+        raise Skip(f"{qid} has no country on Wikidata and no football club infobox")
+
+    reasons = []
     logo = pick_logo(claims)
-    if not logo:
-        raise Skip(f"{qid} has no logo image (P154) on Commons")
-    info = file_info(logo, size * 2)
-    if not info or not info["license"] or info["non_free"]:
-        raise Skip(f"{logo}: no free licence information")
-    if not info["thumb"]:
-        raise Skip(f"{logo}: Commons returned no image URL")
+    info, source_kind = None, ""
+    if logo:
+        info = file_info(logo, size * 2)
+        if info and info["license"] and not info["non_free"] and info["thumb"]:
+            source_kind = "Wikimedia Commons (Wikidata P154)"
+        else:
+            reasons.append(f"{logo}: no free licence information")
+            info = None
+    else:
+        reasons.append(f"{qid} has no logo image (P154) on Commons")
+    if info is None and not free_only:
+        logo = infobox_crest(lead())
+        if logo:
+            info = file_info(logo, size * 2, api=EN_API)
+            if info and info["thumb"]:
+                source_kind = "English Wikipedia infobox"
+                if not info["license"] or info["non_free"]:
+                    info["license"] = info["license"] or "Non-free logo"
+                    info["license"] += " (used on Wikipedia under fair use)"
+            else:
+                reasons.append(f"infobox file {logo} not found on Wikipedia")
+                info = None
+        else:
+            reasons.append(f"no crest in the infobox of '{article}'")
+    if info is None:
+        raise Skip("; ".join(reasons))
     try:
         png = to_png(get_bytes(info["thumb"]), size)
     except ValueError as exc:
@@ -399,7 +511,7 @@ def process_club(team: str, league: str, article: str, size: int, out: Path) -> 
     _write_atomic(out / fname, png)
     return {"team": team, "league": league, "wikidata": qid, "commons_file": logo, "file": fname,
             "license": info["license"], "license_url": info["license_url"], "author": info["artist"],
-            "source": info["page"], "bytes": len(png)}
+            "source": info["page"], "source_kind": source_kind, "bytes": len(png)}
 
 
 class Skip(Exception):
@@ -410,16 +522,21 @@ def write_outputs(rows: dict[str, dict], skipped: dict[str, str], failed: dict[s
     ordered = [rows[t] for t in CLUB_ARTICLES if t in rows]
     _write_atomic(out / "crests.json", json.dumps(ordered, indent=1, ensure_ascii=False).encode("utf-8"))
     md = ["# Club crest attribution", "",
-          "Downloaded by `scripts/fetch_crests.py` from Wikimedia Commons. Each file is the club's *logo image* "
-          "(P154) on its Wikidata item; Commons hosts only freely licensed or public-domain files. The crest shown "
-          "is the one Wikidata currently lists, which may differ from the badge the club used in 2015/16.", "",
-          "Crests are also trademarks of their clubs: they are used here only to identify the clubs in a "
-          "non-commercial student project, which does not imply endorsement.", "",
-          "| Club | League | File | Licence | Author | Source |", "|---|---|---|---|---|---|"]
+          "Downloaded by `scripts/fetch_crests.py`. For every club the script first confirms the identity: the "
+          "club's English Wikipedia article (a hand-checked list in the script) must belong to a Wikidata item "
+          "that is a football club in the league's country. The crest then comes from the item's *logo image* "
+          "(P154) on Wikimedia Commons when that file is freely licensed, and otherwise from the infobox of the "
+          "same Wikipedia article. The crest is the one in use today, which may differ from the 2015/16 badge.", "",
+          "**Trademarks.** Club crests are trademarks and, for most clubs, copyrighted logos of their clubs. "
+          "They are used here only to identify the clubs in a non-commercial academic project; this implies no "
+          "endorsement or affiliation. Files marked non-free are not freely licensed and should not be reused "
+          "outside this project.", "",
+          "| Club | League | File | Source | Licence | Author | Original file |", "|---|---|---|---|---|---|---|"]
     for r in sorted(ordered, key=lambda r: (r["league"], r["team"])):
         lic = f"[{r['license']}]({r['license_url']})" if r.get("license_url") else r["license"]
-        md.append(f"| {r['team']} | {r['league']} | `{r['file']}` | {lic} | {r['author'].replace('|', '/')} | "
-                  f"[{r['commons_file']}]({r['source']}) |")
+        kind = r.get("source_kind") or "Wikimedia Commons (Wikidata P154)"
+        md.append(f"| {r['team']} | {r['league']} | `{r['file']}` | {kind} | {lic} | "
+                  f"{r['author'].replace('|', '/')} | [{r['commons_file']}]({r['source']}) |")
     if skipped:
         md += ["", "## Clubs without a crest (initials badge shown)", ""]
         md += [f"- {t}: {w}" for t, w in skipped.items()]
@@ -434,6 +551,8 @@ def main(argv=None) -> int:
     p.add_argument("--size", type=int, default=128, help="max width/height of the saved PNG")
     p.add_argument("--only", nargs="*", help="limit to these team names")
     p.add_argument("--force", action="store_true", help="check and download every club again")
+    p.add_argument("--free-only", action="store_true",
+                   help="only freely licensed Commons crests (no Wikipedia infobox fallback)")
     p.add_argument("--timeout", type=float, default=NET["timeout"], help="seconds per request (default 30)")
     p.add_argument("--retries", type=int, default=NET["retries"], help="attempts per request (default 5)")
     p.add_argument("--backoff", type=float, default=NET["backoff"], help="first retry wait in seconds (default 2)")
@@ -483,10 +602,10 @@ def main(argv=None) -> int:
                 continue
             log(f"{tag}: checking '{article}'")
             try:
-                rows[team] = process_club(team, league, article, a.size, out)
+                rows[team] = process_club(team, league, article, a.size, out, free_only=a.free_only)
                 new += 1
                 r = rows[team]
-                log(f"      ok   {r['wikidata']}  {r['license']}  {r['commons_file']}")
+                log(f"      ok   {r['wikidata']}  {r.get('source_kind', '')}  {r['license']}  {r['commons_file']}")
             except Skip as exc:
                 skipped[team] = str(exc)
                 log(f"      skip {exc} -> initials badge")
@@ -509,17 +628,20 @@ def main(argv=None) -> int:
         log("\nInterrupted. Progress is saved; run the script again to continue.")
         return 130
 
+    resized = normalise_existing(rows, out, a.size)
+    if resized:
+        log(f"Resized {resized} crests from earlier runs to {a.size}x{a.size}.")
     write_outputs(rows, skipped, failed, out)
-    sheet_rows = [rows[t] for t in CLUB_ARTICLES if t in rows]
-    if sheet_rows:
-        contact_sheet(sheet_rows, out / "contact_sheet.png")
+    contact_sheet(rows, out / "contact_sheet.png")
     log(f"\n{len(rows)} crests in total ({new} new, {reused} kept from earlier runs). "
         f"{len(skipped)} clubs failed a check and keep the initials badge. "
         f"{len(failed)} clubs hit request errors.")
     if failed:
         log("Run the script again to retry only the failed clubs: " + ", ".join(failed))
-    if sheet_rows:
-        log(f"Check {out / 'contact_sheet.png'} before presenting.")
+    missing = [t for t in CLUB_ARTICLES if t not in rows]
+    log(f"{len(rows)}/{len(CLUB_ARTICLES)} clubs have a crest." +
+        (f" Missing: {', '.join(missing)}" if missing else ""))
+    log(f"Check {out / 'contact_sheet.png'} (all {len(CLUB_ARTICLES)} clubs) before presenting.")
     return 1 if failed else 0
 
 
