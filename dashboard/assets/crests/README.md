@@ -12,6 +12,22 @@ Run once, on a machine with internet access:
 .\.venv\Scripts\python.exe scripts\fetch_crests.py
 ```
 
+It prints one line per club (`[12/80] Leicester City: checking ...` then `ok`, `skip` or `FAILED`).
+Timeouts, dropped connections, HTTP 429 and HTTP 5xx are retried with exponential backoff; other HTTP
+4xx errors are not. A club that still fails is listed and the run carries on. Progress is saved after
+every club, so running the script again keeps the crests already downloaded and only retries the rest
+(`--force` checks every club again).
+
+If requests time out (`WinError 10060`) although the sites open in PowerShell or a browser, try:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\fetch_crests.py --ipv4 --timeout 60
+.\.venv\Scripts\python.exe scripts\fetch_crests.py --proxy http://your-proxy:8080   # only if your network uses one
+```
+
+`--ipv4` helps when the PC has an IPv6 address but no working IPv6 route, which Python tries first.
+At the start the script makes one test request to each site and stops with these hints if it can't connect.
+
 For each of the 80 clubs in the 2015/16 data the script:
 
 1. maps the club to its English Wikipedia article (a fixed, hand-checked list in the script) and reads
