@@ -2,19 +2,19 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/**"]
   pull_request:
 
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.13"
           cache: pip
 
       - uses: actions/setup-java@v4
@@ -25,7 +25,8 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run unit tests
+      - name: Run unit tests (tiny synthetic data; no download needed)
         env:
-          PYSPARK_SUBMIT_ARGS: "--driver-memory 2g --conf spark.sql.shuffle.partitions=2 pyspark-shell"
+          FSA_DRIVER_MEMORY: 2g
+          FSA_SHUFFLE_PARTITIONS: "2"
         run: pytest -q

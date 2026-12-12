@@ -1,11 +1,16 @@
-# Project A - Football Spark Analytics
-# Needs Java 17 or 21 (PySpark 4 does not run on Java 22+).
-pyspark>=4.0,<4.1
-pandas>=2.2
+# Football Spark Analytics: direct dependencies.
+# Needs Java 17 or 21 (PySpark 4.0 does not run on Java 8/11 or 22+) and Python 3.10-3.13.
+# For the exact versions we tested, install requirements-lock.txt instead (Windows, Python 3.13).
+pyspark==4.0.5
+pandas>=2.2,<3          # PySpark 4.0 does not support pandas 3
+numpy>=1.26
 pyarrow>=15
 matplotlib>=3.8
 plotly>=5.20
 streamlit>=1.40
-statsbombpy
 requests>=2.31
 pytest>=8.0
+jupyter>=1.0
+ipykernel>=6.29
+nbformat>=5.9
+statsbombpy             # only used by the original baseline module src/ingestion.py
