@@ -67,20 +67,33 @@ _Figure 1 – Pipeline (medallion layout). Each stage is a standalone script wit
 - Output: Parquet partitioned by `competition_id/season_id` (590 MB for 5.3 M events, from 4.3 GB of JSON).
 
 ### 3.2 Cleaning and preprocessing (`src/clean.py`)
-All counts are from `reports/data_quality_PL_LL_SA_L1.md`.
+All counts are from `reports/data_quality_PL_LL_SA_L1.md`, which reports every check per league.
 
-| Rule | Check | Rows affected | Decision and reason |
-|---|---|---:|---|
-| R1 | Duplicate event `id` | 0 | Would keep the first; checked first so the costly window only runs if needed |
-| R2 | Location outside the 120 × 80 pitch | 15 | Clipped to the boundary and flagged |
-| R3 | Negative duration | 5 | Set to null and flagged |
-| R4 | Pass outcome null | 1,136,687 | StatsBomb records completed passes with no outcome: recoded to "Complete" |
-| R5 | Pass outcome "Unknown" | 9,620 | Kept, excluded from completion rates |
-| R6 | `under_pressure` null | → 1,124,389 true | Null means "not flagged": recoded to false |
-| R7 | Events without a player (system events) | 20,393 | Kept in events, excluded from player statistics |
-| R8 | Shots without a freeze frame | 354 (all penalties) | Freeze-frame features null; penalties are excluded from the xG model |
-| R9 | Goals in the event stream vs final score | 0 mismatching matches | Validation: shot goals + own goals must equal the score |
-| R10 | Same team id, different team name | 33,947 event rows | Found by R9 when adding Ligue 1: Marseille and Caen are spelled two ways. Names now come from the matches file by team id |
+| Rule | Check | PL | LL | SA | L1 | Decision and reason |
+|---|---|---:|---:|---:|---:|---|
+| R1 | Duplicate event `id` | 0 | 0 | 0 | 0 | Would keep the first; checked first so the costly window only runs if needed |
+| – | Duplicate match ids / duplicate team lineups | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | Validation |
+| R2 | Location outside the 120 × 80 pitch | 3 | 9 | 1 | 2 | Clipped to the boundary and flagged |
+| R3 | Negative duration | 2 | 2 | 0 | 1 | Set to null and flagged |
+| R4 | Pass outcome null | 282,379 | 276,763 | 289,296 | 288,249 | StatsBomb records completed passes with no outcome: recoded to "Complete" |
+| R5 | Pass outcome "Unknown" | 1,961 | 2,465 | 2,699 | 2,495 | Kept, excluded from completion rates |
+| R6 | `under_pressure` null → true count | 279,690 | 265,717 | 286,841 | 292,141 | Null means "not flagged": recoded to false |
+| R7 | Events without a player (system events) | 4,737 | 4,853 | 5,309 | 5,494 | Kept in events, excluded from player statistics |
+| R8 | Shots without a freeze frame | 73 | 81 | 117 | 83 | All penalties; features null; penalties are excluded from the xG model |
+| R9 | Goals in the event stream vs final score | 0 | 0 | 0 | 0 | Validation: shot goals + own goals must equal the score |
+| R10 | Same team id, different team name (event rows) | 0 | 0 | 0 | 33,947 | Found by R9 when adding Ligue 1 (14 mismatching matches): Marseille and Caen are spelled two ways. Names now come from the matches file by team id |
+
+**Missing values.** The report also lists nulls per column and league. Most are structural: events without a
+location are non-spatial events such as substitutions (PL 8,077, LL 9,182, SA 10,078, L1 10,123; kept null);
+a quarter of events have no duration because they are instantaneous; 4–10% of passes have no recipient
+because they did not reach a team-mate; freeze-frame features are null for penalties and imputed with the
+training median inside the xG pipeline. Referee is missing for 19 La Liga and 30 Ligue 1 matches and stadium
+for 5 Ligue 1 matches; neither is used in the analysis.
+
+**A bug our checks found.** Spark's `greatest`/`least` skip nulls, so the clipping in R2 silently turned the
+37,460 missing locations into (0, 0) and the report claimed 0 events without a location. Clipping now keeps
+nulls (test `test_missing_location_stays_null`). Shots and passes always have a location, so no gold table and
+no model input changed.
 
 The silver layer also builds:
 - **Shots** with geometry (distance and angle to goal) and freeze-frame features: opponents inside the shooter–post–post triangle, opponents within 5 yards, goalkeeper distance to goal. These use Spark higher-order functions (`filter`, `transform`, `try_element_at`) on the nested freeze-frame array, so no data leaves the JVM.
@@ -211,39 +224,45 @@ On the Premier League alone the best k is 4 (silhouette 0.389) and a fourth grou
 
 ## 6. Dashboard
 
-`dashboard/app.py` (Streamlit) is aimed at an analyst or student who wants to explore the season without writing code. It reads only the gold tables and reports, so it starts in seconds.
+`dashboard/app.py` (Streamlit) is styled like a football broadcast / scouting product (deep navy, pitch green,
+lime accents, scoreboard header, player cards) and aimed at an analyst, coach or student who wants to explore
+the season without code. It reads only the gold tables and reports, never starts Spark and needs no internet
+connection, so it opens in seconds. Every page credits StatsBomb and states that the data is historical.
 
 ![Overview](figures/dashboard_overview.png)
-_Figure 2 – Overview: title, description, KPIs (matches, goals, goals per match, conversion, pass completion) and league comparison._
+_Figure 2 – Overview: identity, KPIs, league cards, league comparison._
 
 | Page | Content | Source tables |
 |---|---|---|
-| Overview | Description, 5 KPIs, league comparison, goal timing, home advantage | `league_comparison`, `goal_timing`, `home_away` |
-| Leagues & teams | Final table, goals vs xG, possession vs points, season progression (choose teams and metric), pass network | `league_table`, `team_season`, `team_form`, `pass_network` |
-| Players | Filters (minutes, team, position), top-15 ranking by any metric, goals vs xG, KMeans roles, player shot map | `player_season`, `player_roles_*`, `shots_map` |
-| Matches | Pick a match: score, xG, shots, possession, shot map, cumulative xG timeline, shot list | `team_match_stats`, `shots_map` |
-| xG model | Metrics table, calibration curve, feature importance, our xG vs StatsBomb xG | `reports/model`, `xg_calibration_*`, `xg_test_predictions_*` |
-| Data quality | The cleaning report | `reports/data_quality_*` |
-| Findings | Sentences generated from the data at run time | gold tables |
+| Overview | KPIs, league cards (champion, top scorer), comparison bars, goal timing, home advantage, headline findings | `league_comparison`, `league_table`, `player_season`, `goal_timing`, `home_away` |
+| Leagues & Teams | Table with xG, goals vs xG, xG difference vs points, team comparison, season progression, pass network | `league_table`, `team_season`, `team_form`, `pass_network` |
+| Scouting Center | Search and filters, top-player cards, rankings, percentile profiles and comparison, KMeans roles, shot maps | `player_season`, `player_roles_*`, `shots_map` |
+| Match Center | Scoreboard, team stats, shot map, cumulative xG race, shot list | `team_match_stats`, `shots_map` |
+| xG Analytics | Method, model comparison, calibration, coefficients, our xG vs StatsBomb | `reports/model`, `xg_calibration_*`, `xg_test_predictions_*` |
+| Data Quality | Must-be-zero checks and every rule per league, normalised comparison, missing-value heatmap | `reports/data_quality_*`, `reports/missing_values_*` |
+| Findings | Statements computed from the data at run time, with supporting charts | gold tables |
 
-The league filter in the sidebar applies to every page. StatsBomb is credited at the bottom of every page.
+![Match Center](figures/dashboard_match.png)
+_Figure 3 – Match Center: scoreboard, mirrored team statistics, shot map and xG race._
 
-![Match explorer](figures/dashboard_match.png)
-_Figure 3 – Match explorer with shot map and cumulative xG timeline._
+![xG Analytics](figures/dashboard_model.png)
+_Figure 4 – xG Analytics: method, metrics and model comparison._
 
-![xG model](figures/dashboard_model.png)
-_Figure 4 – xG model page: metrics, calibration and feature importance._
+![Data Quality](figures/dashboard_quality.png)
+_Figure 5 – Data Quality: per-league validation checks._
 
-Run: `.\.venv\Scripts\python.exe -m streamlit run dashboard\app.py` after the pipeline. Every page is covered by an automated render test (`tests/test_dashboard.py`).
+Run: `.\.venv\Scripts\python.exe -m streamlit run dashboard\app.py` after the pipeline. Automated render
+tests (`tests/test_dashboard.py`, `tests/test_dashboard_app.py`) open every page, every league and the empty
+states.
 
 ## 7. Conclusion
 
-- **Objective 1:** 1,517 matches and 5.3 M events ingested and cleaned with Spark; ten cleaning rules counted; scores and league tables validated (0 mismatches after fixing a team-name inconsistency our checks discovered).
+- **Objective 1:** 1,517 matches and 5.3 M events ingested and cleaned with Spark; ten cleaning rules counted per league; scores and league tables validated (0 mismatches after fixing a team-name inconsistency our checks discovered).
 - **Objective 2:** home advantage exists in all four leagues (home win share 41–48%, away 28–31%) and is visible in xG, so it reflects better chances, not only luck.
 - **Objective 3:** points follow xG difference (r = 0.89) far more than possession (r = 0.64); a few elite teams and players finish well above their xG.
 - **Objective 4:** a leakage-free MLlib xG model reaches test AUC 0.800 and log loss 0.256 on unseen matches, within 0.01 AUC of StatsBomb's model, and is well calibrated.
 - **Objective 5:** KMeans finds three broad roles (defenders, ball-winners, attackers) across four leagues, four in the Premier League; silhouette ≈ 0.4 shows roles overlap.
-- **Objective 6:** a seven-page dashboard presents all of the above with filters.
+- **Objective 6:** a seven-page, football-themed dashboard presents all of the above with filters, scouting profiles and a match centre.
 
 **Limitations.** One season; event data only (no off-ball tracking apart from shot freeze frames); three Ligue 1 matches missing; Spark ran in local mode, so the "cluster" is one laptop; the xG model does not know the shooter's skill or the exact goalkeeper stance.
 

@@ -15,26 +15,31 @@ The older `docs/slides/presentation.pptx` belongs to the original project and is
 - Show `reports/benchmarks.md`: Parquet 7× faster than JSON; broadcast vs sort-merge; cache.
 
 ## 2. Data quality (1 min)
-- Dashboard → **Data quality**. Explain R9 (goals must equal the score) and R10 (team names fixed by id: 33,947 rows, 0 mismatches after).
+- Dashboard → **🧪 Data Quality**: the must-be-zero grid is green for every league. Explain R9 (goals must equal the score) and R10 (Ligue 1 team names fixed by id: 33,947 rows, 0 mismatches after). Show the missing-value heatmap.
 
 ## 3. Overview and home advantage (1 min)
-- Dashboard → **Overview**: KPIs for 1,517 matches; the home-advantage chart (home wins 41–48%).
+- Dashboard → **🏟️ Overview**: KPIs for 1,517 matches, the four league cards, the home-advantage chart (home wins 41–48%).
 - Remove La Liga in the sidebar filter to show the KPIs update.
 
 ## 4. Teams (1.5 min)
-- **Leagues & teams** → Premier League: final table (Leicester 81), goals vs xG chart, possession vs points.
-- Season progression: pick Leicester, Tottenham, Arsenal; metric `position_after`.
+- **🏆 Leagues & Teams** → Premier League: table with xG columns (Leicester 81), goals vs xG, xG difference vs points. Team comparison Leicester City vs Arsenal.
+- Season progression: pick Leicester, Tottenham, Arsenal; metric "League position".
 - Pass network for Leicester City.
 
 ## 5. A match (1 min)
-- **Matches** → team "Leicester City" → pick any match; read the shot map and cumulative xG timeline.
+- **⚽ Match Center** → team "Leicester City" → pick any match; read the scoreboard, team stats, shot map and xG race.
 
 ## 6. Players and roles (1 min)
-- **Players**: rank by `npg_minus_npxg` (finishing above xG); show the KMeans role scatter (npxg_p90 vs pressures_p90); player shot map for Harry Kane.
+- **🔎 Scouting Center**: rank by "NP goals − npxG" (finishing above xG); open a scouting profile and compare two players; KMeans role scatter and cluster centres; shot map for Harry Kane.
 
 ## 7. The xG model (1 min)
-- **xG model** → run `PL_LL_SA_L1`: AUC 0.800 vs StatsBomb 0.811 on 302 unseen matches; calibration curve near the diagonal; distance and angle dominate.
+- **🎯 xG Analytics** → four-league run: AUC 0.800 vs StatsBomb 0.811 on 302 unseen matches; calibration curve near the diagonal; distance and angle dominate.
 - Stress: split by match and StatsBomb xG never used as a feature.
+
+## 8. Findings (30 s)
+- **💡 Findings**: statements generated from the data; change the league filter to show they recompute.
+
+Full question bank: `docs/DEFENSE_GUIDE.md`.
 
 ## Likely questions
 - *Why not pandas?* 4.3 GB of nested JSON; Spark reads the files in parallel and never collects raw data to the driver (benchmarks, plan).
