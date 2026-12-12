@@ -20,6 +20,7 @@ import streamlit as st
 from plotly.subplots import make_subplots
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import clubs  # noqa: E402
 import gold_data as data  # noqa: E402
 import theme as th  # noqa: E402
 from pitch import pitch  # noqa: E402
@@ -127,9 +128,8 @@ with st.sidebar:
     st.markdown("**Leagues in view**")
     leagues = st.multiselect("Leagues in view", leagues_all, default=leagues_all, label_visibility="collapsed",
                              help="Applies to every page. Leagues & Teams and Match Center pick one league from these.")
-    st.markdown('<div class="fsa-side-note">Historical StatsBomb event data, 2015/16 season. Nothing here is live. '
-                "Every figure is read from Spark-built gold tables (Parquet) and pipeline reports.</div>",
-                unsafe_allow_html=True)
+    st.markdown('<div class="fsa-side-note">📅 Historical 2015/16 season · not live<br>⚡ Spark gold tables (Parquet)'
+                '<br>📊 Data: StatsBomb Open Data</div>', unsafe_allow_html=True)
 
 if not leagues:
     th.hero("No league selected", "Pick at least one league",
@@ -154,26 +154,23 @@ cat_order = {"league": ordered(leagues)}
 # ================================================================= OVERVIEW
 def page_overview() -> None:
     comp = lt("league_comparison")
-    th.hero("StatsBomb Open Data · Season 2015/16 · Apache Spark",
-            "Football Spark Analytics",
-            "Every pass, shot, pressure and carry of the 2015/16 season in four European leagues, ingested and "
-            "cleaned with <b>Apache Spark</b>, aggregated with Spark SQL into gold tables, and modelled with "
-            "<b>Spark MLlib</b>: our own expected-goals model and KMeans player roles.",
-            [(lg, cmap[lg]) for lg in ordered(leagues)] + [("Historical data · not live", None)])
+    th.hero("StatsBomb Open Data · 2015/16 · Apache Spark", "Football Spark Analytics",
+            "5.3 million events from four leagues, processed with Spark and modelled with Spark MLlib.",
+            [(lg, cmap[lg], clubs.flag_img(lg, 12)) for lg in ordered(leagues)] + [("Historical season · not live", None)])
     if comp.empty:
         empty("The league comparison table is empty for this selection.")
         return
     th.kpis([
-        ("Matches", f"{int(comp.matches.sum()):,}", f"{len(comp)} league(s) in view"),
-        ("Goals", f"{int(comp.goals.sum()):,}", "from the final scores"),
-        ("Goals / match", f"{comp.goals.sum() / comp.matches.sum():.2f}", "all selected matches"),
-        ("xG / match", f"{wavg(comp, 'xg_per_match'):.2f}", "StatsBomb xG, both teams"),
-        ("Shots / match", f"{wavg(comp, 'shots_per_match'):.1f}", "both teams"),
-        ("Shot conversion", f"{wavg(comp, 'shot_conversion_pct'):.1f}%", "goals ÷ shots"),
-        ("Pass completion", f"{wavg(comp, 'pass_completion_pct'):.1f}%", "known outcomes only"),
+        ("Matches", f"{int(comp.matches.sum()):,}", f"{len(comp)} leagues", "🏟️"),
+        ("Goals", f"{int(comp.goals.sum()):,}", "final scores", "⚽"),
+        ("Goals / gm", f"{comp.goals.sum() / comp.matches.sum():.2f}", "goals per match", "🥅"),
+        ("xG / gm", f"{wavg(comp, 'xg_per_match'):.2f}", "StatsBomb", "🎯"),
+        ("Shots / gm", f"{wavg(comp, 'shots_per_match'):.1f}", "shots per match", "👟"),
+        ("Conversion", f"{wavg(comp, 'shot_conversion_pct'):.1f}%", "goals ÷ shots", "📈"),
+        ("Pass acc.", f"{wavg(comp, 'pass_completion_pct'):.1f}%", "completed passes", "🔁"),
     ])
 
-    th.section("The four leagues", "champion, top scorer and style at a glance")
+    th.section("The leagues")
     ts, ps, ha = lt("team_season"), lt("player_season"), lt("home_away")
     cards = []
     for lg in ordered(comp.league):
@@ -183,19 +180,20 @@ def page_overview() -> None:
         p = ps[ps.league == lg].sort_values("goals", ascending=False)
         top = p.iloc[0] if len(p) else None
         h = ha[ha.league == lg]
-        line = (f"🏆 <b>{th.esc(champ.team)}</b> · {int(champ.points)} pts" if champ is not None else "")
-        if top is not None:
-            line += f"<br>👟 Top scorer <b>{th.esc(top.player)}</b> · {int(top.goals)} goals"
-        cards.append(dict(name=lg, color=cmap[lg], tag=f"{int(c.matches)} matches", line=line, stats=[
-            ("goals / match", f"{c.goals_per_match:.2f}"),
-            ("home win %", f"{h.iloc[0].home_win_pct:.1f}" if len(h) else "–"),
-            ("pass %", f"{c.pass_completion_pct:.1f}")]))
+        cards.append(dict(
+            name=lg, color=cmap[lg], tag="", flag=clubs.flag_img(lg, 14),
+            crest=clubs.crest_img(champ.team, 38) if champ is not None else "",
+            champion=champ.team if champ is not None else "–",
+            champ_sub=f"Champion · {int(champ.points)} pts" if champ is not None else "",
+            scorer=(f"<b>{th.esc(top.player)}</b> · {int(top.goals)} goals" if top is not None else "–"),
+            stats=[("matches", f"{int(c.matches)}"), ("goals/gm", f"{c.goals_per_match:.2f}"),
+                   ("home win", f"{h.iloc[0].home_win_pct:.0f}%" if len(h) else "–")]))
     th.league_cards(cards)
 
-    th.section("League comparison", "per-match averages from gold/league_comparison")
-    metrics = [("goals_per_match", "Goals per match", ".2f"), ("xg_per_match", "xG per match", ".2f"),
-               ("shots_per_match", "Shots per match", ".1f"), ("shot_conversion_pct", "Shot conversion %", ".1f"),
-               ("pass_completion_pct", "Pass completion %", ".1f"), ("header_shot_pct", "Headed shots %", ".1f")]
+    th.section("League comparison", "per match")
+    metrics = [("goals_per_match", "Goals", ".2f"), ("xg_per_match", "xG", ".2f"),
+               ("shots_per_match", "Shots", ".1f"), ("shot_conversion_pct", "Conversion %", ".1f"),
+               ("pass_completion_pct", "Pass accuracy %", ".1f"), ("header_shot_pct", "Headers % of shots", ".1f")]
     fig = make_subplots(rows=1, cols=len(metrics), subplot_titles=[m[1] for m in metrics], horizontal_spacing=0.04)
     c2 = comp.set_index("league").loc[ordered(comp.league)].reset_index()
     for i, (col, lab, fmt) in enumerate(metrics, 1):
@@ -207,9 +205,9 @@ def page_overview() -> None:
         fig.update_yaxes(showticklabels=False, showgrid=False, range=[0, c2[col].max() * 1.22], row=1, col=i)
         fig.update_xaxes(tickfont=dict(size=11), row=1, col=i)
     fig.update_annotations(font=dict(size=12, color=th.MUTED))
-    st.plotly_chart(th.style(fig, height=320), width="stretch")
-    st.caption("PL = Premier League · LL = La Liga · SA = Serie A · L1 = Ligue 1.")
-    with st.expander("Full league comparison table"):
+    fig.update_layout(margin=dict(l=10, r=24, b=34))
+    st.plotly_chart(th.style(fig, height=330), width="stretch")
+    with st.expander("Table · PL = Premier League, LL = La Liga, SA = Serie A, L1 = Ligue 1"):
         st.dataframe(comp.drop(columns=["competition_id"]).set_index("league").T, width="stretch")
 
     left, right = st.columns(2)
@@ -226,7 +224,7 @@ def page_overview() -> None:
                               hovertemplate="%{x}: %{y:.1f}% of goals (%{customdata[0]} goals)<extra>%{fullData.name}</extra>")
             fig.add_hline(y=100 / 6, line_dash="dot", line_color=th.FAINT, annotation_text="even spread (16.7%)",
                           annotation_position="top left", annotation_font_color=th.MUTED)
-            st.plotly_chart(th.style(fig, 380, "When are goals scored?"), width="stretch")
+            st.plotly_chart(th.style(fig, 380, "Goal timing"), width="stretch")
     with right:
         if ha.empty:
             empty("No home/away data.")
@@ -241,23 +239,21 @@ def page_overview() -> None:
                                      marker_line_color=th.NAVY_800, marker_line_width=2,
                                      hovertemplate="%{y}: %{x:.1f}% " + name.lower() + "s<extra></extra>"))
             fig.update_layout(barmode="stack", xaxis_title="% of matches", yaxis=dict(autorange="reversed"))
-            st.plotly_chart(th.style(fig, 380, "Home advantage: how matches ended"), width="stretch")
+            st.plotly_chart(th.style(fig, 380, "Home advantage"), width="stretch")
 
-    th.section("Headline findings", "computed from the gold tables when the page loads")
+    th.section("Key findings", "computed live · details in 💡 Findings")
     found = data.insights(ts, ha, lt("goal_timing"), lt("shot_zones"), ps, comp)
     cols = st.columns(2)
     for i, f in enumerate(found[:4]):
         with cols[i % 2]:
-            th.finding(f["kicker"], f["title"], f["body"], f["source"])
-    st.caption("More in **💡 Findings**.")
+            th.finding(f["kicker"], f["title"], f["body"], f["source"], compact=True)
 
 
 # ================================================================= LEAGUES & TEAMS
 def page_leagues() -> None:
-    th.hero("Leagues & Teams", "Standings, chance quality and the title race",
-            "Final tables from Spark SQL (<code>RANK() OVER</code>), joined with team xG from the shot table, "
-            "and match-by-match form from window functions.")
+    th.hero("Leagues & Teams", "Standings and the title race", "Final tables, xG and form built with Spark SQL.")
     league = league_picker("lt_league")
+    th.banner(f"{clubs.flag_img(league, 18)} {th.esc(league)} · 2015/16")
     tbl = league_table[league_table.league == league].sort_values("position")
     season = load("team_season")
     season = season[season.league == league]
@@ -269,23 +265,26 @@ def page_leagues() -> None:
     champ = merged.iloc[0]
     best_xg = merged.sort_values("xg_diff", ascending=False).iloc[0]
     th.kpis([
-        ("Champion", champ.team, f"{int(champ.points)} pts · GD {int(champ.goal_difference):+d}"),
-        ("Matches", f"{int(tbl.played.sum() / 2):,}", "in the open data"),
-        ("Goals", f"{int(tbl.goals_for.sum()):,}", f"{tbl.goals_for.sum() / (tbl.played.sum() / 2):.2f} per match"),
-        ("Best xG difference", best_xg.team, f"{best_xg.xg_diff:+.1f} xG over the season"),
-        ("Title margin", f"{int(champ.points - merged.iloc[1].points)} pts", f"over {merged.iloc[1].team}"),
+        ("Champion", champ.team, f"{int(champ.points)} pts · GD {int(champ.goal_difference):+d}", "🏆",
+         f"{clubs.crest_img(champ.team, 28)}<span>{th.esc(champ.team)}</span>"),
+        ("Matches", f"{int(tbl.played.sum() / 2):,}", "open data", "🏟️"),
+        ("Goals", f"{int(tbl.goals_for.sum()):,}", f"{tbl.goals_for.sum() / (tbl.played.sum() / 2):.2f} per match", "⚽"),
+        ("Best xG diff.", best_xg.team, f"{best_xg.xg_diff:+.1f} xG", "🎯",
+         f"{clubs.crest_img(best_xg.team, 28)}<span>{th.esc(best_xg.team)}</span>"),
+        ("Title margin", f"{int(champ.points - merged.iloc[1].points)} pts", f"over {merged.iloc[1].team}", "📏"),
     ])
     if league == "Ligue 1":
-        st.caption("Ligue 1: StatsBomb publishes 377 of the 380 matches, so six teams have 37 matches and points "
-                   "can differ slightly from the official final table.")
+        st.caption("ℹ️ 377 of 380 Ligue 1 matches are published, so six teams played 37.")
 
-    th.section("League table", "points, goals and StatsBomb xG")
-    show = merged[["position", "team", "played", "won", "drawn", "lost", "goals_for", "goals_against",
+    th.section("Table", "hover column headers for definitions")
+    merged["crest"] = merged.team.map(clubs.crest_uri)
+    show = merged[["position", "crest", "team", "played", "won", "drawn", "lost", "goals_for", "goals_against",
                    "goal_difference", "points", "xg", "xg_against", "xg_diff"]].rename(columns={
-                       "position": "#", "team": "Team", "played": "P", "won": "W", "drawn": "D", "lost": "L",
+                       "position": "#", "crest": "", "team": "Team", "played": "P", "won": "W", "drawn": "D", "lost": "L",
                        "goals_for": "GF", "goals_against": "GA", "goal_difference": "GD", "points": "Pts",
                        "xg": "xG", "xg_against": "xGA", "xg_diff": "xGD"})
-    st.dataframe(show, hide_index=True, width="stretch", height=min(38 * len(show) + 40, 790), column_config={
+    st.dataframe(show, hide_index=True, width="stretch", height=35 * len(show) + 40, column_config={
+        "": st.column_config.ImageColumn("", width="small"),
         "Pts": st.column_config.ProgressColumn("Pts", min_value=0, max_value=int(show.Pts.max()), format="%d",
                                                help="Points (3 for a win, 1 for a draw)"),
         "xG": st.column_config.NumberColumn("xG", format="%.1f", help="Expected goals created (StatsBomb xG)"),
@@ -311,7 +310,7 @@ def page_leagues() -> None:
                           hovertemplate="<b>%{customdata[0]}</b><br>xG %{x:.1f} · goals %{y}<br>"
                                         "goals − xG %{customdata[2]:+.1f} · %{customdata[1]} pts<extra></extra>",
                           showlegend=False)
-        st.plotly_chart(th.style(fig, 460, "Finishing: goals vs expected goals"), width="stretch")
+        st.plotly_chart(th.style(fig, 460, "Goals vs xG"), width="stretch")
     with right:
         r = season.points.corr(season.xg_diff)
         fig = px.scatter(season, x="xg_diff", y="points", text=short, custom_data=["team"],
@@ -324,9 +323,9 @@ def page_leagues() -> None:
                                                                           line=dict(color=th.NAVY_800, width=2)),
                           textposition="top center", textfont=dict(size=10, color=th.MUTED), showlegend=False,
                           hovertemplate="<b>%{customdata[0]}</b><br>xGD %{x:+.1f} · %{y} pts<extra></extra>")
-        st.plotly_chart(th.style(fig, 460, f"Chance balance vs points (r = {r:.2f})"), width="stretch")
+        st.plotly_chart(th.style(fig, 460, f"xG difference vs points · r = {r:.2f}"), width="stretch")
 
-    th.section("Team comparison", "season totals, head to head")
+    th.section("Head to head")
     teams = list(tbl.team)
     c1, c2 = st.columns(2)
     a = c1.selectbox("Team A", teams, index=0, key="cmp_a")
@@ -339,7 +338,8 @@ def page_leagues() -> None:
             ("Pass completion %", A.pass_completion_pct, B.pass_completion_pct, "{:.1f}")]
     l2, r2 = st.columns([1, 1])
     with l2:
-        th.compare_rows(rows, th.CMP[0], th.CMP[1], header=(a, b))
+        th.compare_rows(rows, th.CMP[0], th.CMP[1], header=(a, b),
+                        header_icons=(clubs.crest_img(a, 26), clubs.crest_img(b, 26)))
     form = load("team_form")
     form = form[form.league == league]
     with r2:
@@ -347,9 +347,9 @@ def page_leagues() -> None:
         fig = px.line(sel, x="match_no", y="cum_points", color="team", color_discrete_map={a: th.CMP[0], b: th.CMP[1]},
                       labels={"match_no": "Match number", "cum_points": "Points"})
         fig.update_traces(line_width=2.5)
-        st.plotly_chart(th.style(fig, 400, "Points accumulated through the season"), width="stretch")
+        st.plotly_chart(th.style(fig, 400, "Points race"), width="stretch")
 
-    th.section("Season progression", "window functions over each team's matches")
+    th.section("Season progression")
     metric_names = {"cum_points": "Cumulative points", "position_after": "League position",
                     "form_points_last5": "Points in last 5 matches", "form_xg_diff_last5": "xG difference, last 5"}
     c1, c2 = st.columns([2, 3])
@@ -370,7 +370,7 @@ def page_leagues() -> None:
             fig.update_yaxes(autorange="reversed")
         st.plotly_chart(th.style(fig, 420), width="stretch")
 
-    th.section("Pass network", "season-level, from gold/pass_network")
+    th.section("Pass network", "season level")
     c1, c2 = st.columns([2, 3])
     team = c1.selectbox("Team", teams, key="pn_team")
     pn = load("pass_network")
@@ -397,9 +397,8 @@ def page_leagues() -> None:
                                              line=dict(color=th.LIME, width=2.5)),
                                  hovertext=nodes.player + ": " + nodes.passes.astype(str) + " passes in drawn links",
                                  hoverinfo="text", name="Average pass position"))
-    st.plotly_chart(th.style(fig, 540, f"{team}: who passes to whom"), width="stretch")
-    st.caption("Lines join passer and receiver (thicker = more passes); nodes sit at each player's average pass "
-               "location. Attacking direction: left to right.")
+    st.plotly_chart(th.style(fig, 540, f"{team} · attacking →"), width="stretch")
+    st.caption("Line width = passes between two players · node = average pass position.")
 
 
 # ================================================================= SCOUTING CENTER
@@ -415,9 +414,7 @@ def _fmt(v: float, col: str) -> str:
 
 
 def page_players() -> None:
-    th.hero("Scouting Center", "Find, rank and compare players",
-            "Per-90 output from events joined with minutes from lineups (Spark), roles discovered with "
-            "<b>MLlib KMeans</b>. Percentiles compare a player with others in the same position group.")
+    th.hero("Scouting Center", "Find, rank and compare players", "Per-90 output and KMeans roles for every player.")
     ps = lt("player_season").copy()
     if ps.empty:
         empty("No player data for this selection.")
@@ -425,12 +422,12 @@ def page_players() -> None:
     ps["clearances_p90"] = np.where(ps.minutes > 0, ps.clearances * 90 / ps.minutes.replace(0, np.nan), np.nan)
     ps["group"] = ps.position.map(data.position_group)
 
-    c = st.columns([2, 2, 2, 3])
+    c = st.columns([2, 2, 2, 2, 3])
     min_minutes = c[0].slider("Minimum minutes", 0, 3420, 900, step=90, key="pl_min",
                               help="Per-90 numbers are unstable for players with few minutes.")
     group = c[1].selectbox("Position group", ["All", "Forward", "Midfielder", "Defender", "Goalkeeper"], key="pl_group")
     team = c[2].selectbox("Team", ["All"] + sorted(ps.team.unique()), key="pl_team")
-    query = c[3].text_input("Search player", "", placeholder="e.g. Vardy", key="pl_search")
+    query = c[4].text_input("🔍 Search player", "", placeholder="e.g. Vardy", key="pl_search")
     f = ps[ps.minutes >= min_minutes]
     if group != "All":
         f = f[f.group == group]
@@ -441,8 +438,8 @@ def page_players() -> None:
     rank_opts = ["goals", "npxg", "npg_minus_npxg", "assists", "key_passes", "goals_p90", "npxg_p90", "shots_p90",
                  "key_passes_p90", "progressive_passes_p90", "dribbles_p90", "pressures_p90", "interceptions_p90",
                  "ball_recoveries_p90", "clearances_p90", "pass_completion_pct"]
-    metric = st.radio("Rank by", rank_opts, format_func=LABELS.get, horizontal=True, key="pl_metric")
-    st.markdown(f'<span class="fsa-note">{len(f):,} players match the filters.</span>', unsafe_allow_html=True)
+    metric = c[3].selectbox("Rank by", rank_opts, format_func=LABELS.get, key="pl_metric")
+    st.markdown(f'<span class="fsa-note">👥 {len(f):,} players</span>', unsafe_allow_html=True)
     if f.empty:
         empty("No player matches these filters. Lower the minimum minutes or clear the search.")
         return
@@ -455,7 +452,7 @@ def page_players() -> None:
     role_of = dict(zip(roles.player_id, roles.role.map(th.pretty))) if not roles.empty else {}
     cards = []
     for r in top.head(4).itertuples():
-        cards.append(dict(name=r.player, team=r.team, sub=f"{r.league} · {r.position or '–'}",
+        cards.append(dict(name=r.player, team=r.team, sub=f"{r.position or '–'}", crest=clubs.crest_img(r.team, 20),
                           role=role_of.get(r.player_id, ""), big=_fmt(getattr(r, metric), metric),
                           big_label=LABELS[metric],
                           mini=[("goals", f"{int(r.goals)}"), ("npxG", f"{r.npxg:.1f}"), ("min", f"{int(r.minutes):,}")]))
@@ -469,9 +466,9 @@ def page_players() -> None:
     fig.update_traces(hovertemplate="<b>%{y}</b> (%{customdata[0]})<br>" + LABELS[metric]
                       + ": %{x}<br>%{customdata[1]:,.0f} minutes<extra>%{fullData.name}</extra>",
                       marker_line_color=th.NAVY_800, marker_line_width=2)
-    st.plotly_chart(th.style(fig, 470, f"Top 15 · {LABELS[metric]}"), width="stretch")
+    st.plotly_chart(th.style(fig, 470, "Top 15"), width="stretch")
 
-    th.section("Scouting profile", "percentile vs players in the same position group and leagues (same minutes filter)")
+    th.section("Scouting profile", "percentile vs same position group")
     peers_base = ps[ps.minutes >= min_minutes]
     names = top.player + " · " + top.team
     pick = st.columns(2)
@@ -495,23 +492,23 @@ def page_players() -> None:
                 items.append((LABELS[m], _fmt(v, m) if pd.notna(v) else "–", pct))
             groups.append((g, items))
         role = role_of.get(row.player_id)
-        sub = (f"{row.team} · {row.league} · {row.position or '–'} · {int(row.minutes):,} min"
-               + (f" · role: {role}" if role else "") + f" · {len(peers)} peers ({row.group})")
+        sub = (f"{row.team} · {row.position or '–'} · {int(row.minutes):,} min"
+               + (f" · {role}" if role else "") + f" · vs {len(peers)} {row.group.lower()}s")
         with slot:
-            th.profile(row.player, sub, groups, color=th.CMP[0] if slot is cols[0] else th.CMP[1])
-    st.caption("Bars show the percentile (0–100) within the peer group; the number on the right of each bar is the "
-               "player's actual value.")
+            th.profile(row.player, sub, groups, color=th.CMP[0] if slot is cols[0] else th.CMP[1],
+                       crest=clubs.crest_img(row.team, 30))
+    st.caption("Bar and grey number = percentile (0–100) · white number = player value.")
 
-    th.section("Player roles", "Spark MLlib KMeans on 11 per-90 features")
+    th.section("Player roles", "MLlib KMeans · 11 per-90 features")
     if not roles_rep or roles.empty:
         empty("Run `python src/player_roles.py --leagues PL LL SA L1` to add KMeans player roles.")
     else:
         rr = roles_rep[rtag]
         sil = rr["silhouette_by_k"][str(rr["best_k"])]
-        st.markdown(f"Run **{rtag}**: {rr['players']:,} outfield players with {rr['min_minutes']:.0f}+ minutes. "
-                    f"k = **{rr['best_k']}** clusters chosen by the highest silhouette score ({sil:.3f}). Each label "
-                    "lists the features where the cluster's centre is furthest above average, so the names come "
-                    "from the data. A silhouette around 0.4 means roles overlap: players form a continuum.")
+        st.markdown(f'<span class="fsa-note" title="Labels list the features where each cluster centre is furthest '
+                    f'above average. A silhouette near 0.4 means roles overlap.">{rr["players"]:,} players '
+                    f'({rr["min_minutes"]:.0f}+ min) · k = <b>{rr["best_k"]}</b> by silhouette ({sil:.3f}) ⓘ</span>',
+                    unsafe_allow_html=True)
         roles = roles.assign(role=roles.role.map(th.pretty))
         for c in rr["clusters"]:
             c["label"] = th.pretty(c["label"])
@@ -539,7 +536,7 @@ def page_players() -> None:
                               hovertemplate="<b>%{hovertext}</b><br>%{customdata[0]} · %{customdata[1]}<br>"
                                             "%{customdata[2]:,.0f} min<br>x %{x:.2f} · y %{y:.2f}<extra></extra>")
             fig.update_layout(legend=dict(y=1.02))
-            st.plotly_chart(th.style(fig, 470, "Players coloured by discovered role"), width="stretch")
+            st.plotly_chart(th.style(fig, 470, "Players by role"), width="stretch")
         with right:
             z = pd.DataFrame({f"Cluster {c['cluster']}": c["centroid_z"] for c in rr["clusters"]})
             z.index = [LABELS.get(c, c).replace(" per 90", "") for c in z.index]
@@ -549,9 +546,9 @@ def page_players() -> None:
                                        colorbar=dict(title="z", thickness=10),
                                        hovertemplate="%{y}<br>%{x}: %{z:+.2f} SD from average<extra></extra>"))
             fig.update_yaxes(tickfont=dict(size=11), autorange="reversed")
-            st.plotly_chart(th.style(fig, 470, "Cluster centres (standardised)"), width="stretch")
+            st.plotly_chart(th.style(fig, 470, "Cluster centres (z-score)"), width="stretch")
 
-    th.section("Shot map", "every shot of the selected player, sized by StatsBomb xG")
+    th.section("Shot map", "size = xG")
     who = st.selectbox("Player", list(names), key="shot_player")
     prow = top[names == who].iloc[0]
     sm = load("shots_map")
@@ -572,17 +569,16 @@ def page_players() -> None:
     left, right = st.columns([3, 1])
     left.plotly_chart(th.style(fig, 470, f"{prow.player} · {prow.team}"), width="stretch")
     with right:
-        th.kpis([("Shots", f"{len(sm)}", "in the shot table"), ("Goals", f"{int(sm.is_goal.sum())}", "incl. penalties"),
-                 ("xG", f"{sm.statsbomb_xg.sum():.1f}", "StatsBomb"),
-                 ("xG / shot", f"{sm.statsbomb_xg.mean():.2f}", "average chance quality")])
+        th.kpis([("Shots", f"{len(sm)}", "all shots", "👟"), ("Goals", f"{int(sm.is_goal.sum())}", "incl. penalties", "⚽"),
+                 ("xG", f"{sm.statsbomb_xg.sum():.1f}", "StatsBomb", "🎯"),
+                 ("xG / shot", f"{sm.statsbomb_xg.mean():.2f}", "chance quality", "📐")])
 
 
 # ================================================================= MATCH CENTER
 def page_matches() -> None:
-    th.hero("Match Center", "Relive any of the season's matches",
-            "Score, team statistics, shot map and the cumulative xG race, all from the gold tables. "
-            "These are historical 2015/16 matches.")
+    th.hero("Match Center", "Relive any 2015/16 match", "Score, stats, shot map and xG race.")
     league = league_picker("mc_league")
+    th.banner(f"{clubs.flag_img(league, 18)} {th.esc(league)}")
     tms = load("team_match_stats")
     tms = tms[tms.league == league]
     if tms.empty:
@@ -605,11 +601,11 @@ def page_matches() -> None:
     H, A = both.loc["home"], both.loc["away"]
     th.scoreboard(mrow.team, mrow.opponent, int(H.goals_for), int(A.goals_for),
                   f"{league} · matchweek {int(mrow.match_week)} · {mrow.match_date}",
-                  f"xG {H.xg:.2f} – {A.xg:.2f}")
+                  f"xG {H.xg:.2f} – {A.xg:.2f}", clubs.crest_img(mrow.team, 46), clubs.crest_img(mrow.opponent, 46))
 
     left, right = st.columns([1, 1])
     with left:
-        th.section("Team statistics")
+        th.section("Match stats")
         th.compare_rows([
             ("Goals", H.goals_for, A.goals_for, "{:.0f}"), ("xG", H.xg, A.xg, "{:.2f}"),
             ("Non-penalty xG", H.npxg, A.npxg, "{:.2f}"), ("Shots", H.shots, A.shots, "{:.0f}"),
@@ -618,13 +614,13 @@ def page_matches() -> None:
             ("Passes", H.passes, A.passes, "{:.0f}"),
             ("Pass completion %", H.pass_completion_pct, A.pass_completion_pct, "{:.0f}"),
             ("Progressive passes", H.progressive_passes, A.progressive_passes, "{:.0f}"),
-        ], th.HOME, th.AWAY, header=(mrow.team, mrow.opponent))
-        st.caption("Possession = share of the match's on-ball events. Pass completion excludes passes with an "
-                   "unknown outcome.")
+        ], th.HOME, th.AWAY, header=(mrow.team, mrow.opponent),
+            header_icons=(clubs.crest_img(mrow.team, 24), clubs.crest_img(mrow.opponent, 24)))
+        st.caption("Possession = share of on-ball events.")
     sm = load("shots_map")
     sm = sm[sm.match_id == mrow.match_id].sort_values(["period", "minute", "second"]).copy()
     with right:
-        th.section("Shot map", "home attacks →, away attacks ←; ★ = goal")
+        th.section("Shot map", "home → · away ← · ★ goal")
         if sm.empty:
             empty("No shots recorded for this match.")
         else:
@@ -641,7 +637,7 @@ def page_matches() -> None:
             st.plotly_chart(th.style(fig, 430), width="stretch")
 
     if not sm.empty:
-        th.section("xG race", "cumulative StatsBomb xG; stars mark goals")
+        th.section("xG race", "★ goal")
         sm["t"] = sm.minute + sm.second / 60
         end = max(95.0, float(sm.t.max()) + 1)
         fig = go.Figure()
@@ -671,11 +667,8 @@ def page_matches() -> None:
 
 # ================================================================= xG ANALYTICS
 def page_xg() -> None:
-    th.hero("xG Analytics", "Our own expected-goals model, built with Spark MLlib",
-            "<b>Expected goals (xG)</b> is the probability that a shot becomes a goal, estimated from what is known "
-            "at the moment it is struck: where it is taken from, the angle to goal, the body part, and where "
-            "defenders and the goalkeeper stand. Summed over a match or season, xG measures chance quality "
-            "independent of finishing luck.")
+    th.hero("xG Analytics", "Our expected-goals model (Spark MLlib)",
+            "<b>xG</b> = the probability a shot becomes a goal, from what is known when it is struck.")
     models = load_models()
     if not models:
         empty("No model report found. Run `python src/xg_model.py --leagues PL LL SA L1`.")
@@ -689,55 +682,54 @@ def page_xg() -> None:
     best = rep["best_model"]
     bm, base, sb = m[best], m.get("baseline_constant_rate", {}), m.get("statsbomb_xg_benchmark", {})
     th.kpis([
-        ("Best model", th.MODEL_NAMES.get(best, best), "lowest test log loss"),
-        ("Test ROC-AUC", f"{bm['roc_auc']:.3f}", f"StatsBomb {sb.get('roc_auc', float('nan')):.3f}"),
-        ("Test log loss", f"{bm['log_loss']:.3f}", f"base rate {base.get('log_loss', float('nan')):.3f}"),
-        ("Brier score", f"{bm['brier']:.4f}", f"StatsBomb {sb.get('brier', float('nan')):.4f}"),
-        ("Test shots", f"{d['test_shots']:,}", f"{d['test_matches']} unseen matches"),
-        ("Matches in both sets", f"{d['matches_in_both']}", "no leakage across the split"),
+        ("Best model", th.MODEL_NAMES.get(best, best).replace("Logistic regression", "Logistic reg."),
+         "lowest test log loss", "🏅"),
+        ("ROC-AUC", f"{bm['roc_auc']:.3f}", f"StatsBomb {sb.get('roc_auc', float('nan')):.3f}", "📈"),
+        ("Log loss", f"{bm['log_loss']:.3f}", f"base rate {base.get('log_loss', float('nan')):.3f}", "📉"),
+        ("Brier", f"{bm['brier']:.4f}", f"StatsBomb {sb.get('brier', float('nan')):.4f}", "🎯"),
+        ("Test shots", f"{d['test_shots']:,}", f"{d['test_matches']} unseen matches", "👟"),
+        ("Leaked matches", f"{d['matches_in_both']}", "in train and test", "🔒"),
     ])
 
-    th.section("How the model was built")
+    th.section("Method")
     c = st.columns(3)
     with c[0]:
         th.finding("1 · Data", f"{d['shots_non_penalty']:,} non-penalty shots",
-                   f"Target: goal (1) or not (0). Penalties are left out: near-constant conversion. "
-                   f"Training: {d['train_shots']:,} shots from {d['train_matches']} matches.")
+                   f"Goal = 1, no goal = 0 · train {d['train_shots']:,} shots / {d['train_matches']} matches")
     with c[1]:
         th.finding("2 · No leakage", "Split by match, not by shot",
-                   "A hash of match_id sends ~20% of matches to the test set; cross-validation folds are also "
-                   "match-based (<code>foldCol</code>). StatsBomb's own xG is never a feature, only a benchmark; "
-                   "outcome and end location are excluded (known after the shot).")
+                   "~20% of matches held out · match-based CV folds · StatsBomb xG only a benchmark, never a feature")
     with c[2]:
         th.finding("3 · Models", "LR vs Random Forest vs GBT",
-                   "MLlib Pipeline: StringIndexer → OneHotEncoder → Imputer → VectorAssembler → (StandardScaler) → "
-                   "classifier, tuned with <code>CrossValidator</code> (3 match folds, AUC). Chosen by test log "
-                   "loss because xG is used as a probability.")
+                   "MLlib Pipeline + CrossValidator (3 folds) · chosen by test log loss (xG is a probability)")
 
-    th.section("Model comparison", "held-out test matches")
+    th.section("Model comparison", "test set")
     order = [k for k in ["logistic_regression", "gradient_boosted_trees", "random_forest", "statsbomb_xg_benchmark",
                          "baseline_constant_rate"] if k in m]
     mt = pd.DataFrame([{"model": k, **m[k]} for k in order])
-    fig = make_subplots(rows=1, cols=3, subplot_titles=["ROC-AUC (higher is better)", "Log loss (lower is better)",
-                                                        "Brier score (lower is better)"], horizontal_spacing=0.08)
+    fig = make_subplots(rows=1, cols=3, subplot_titles=["ROC-AUC ↑", "Log loss ↓", "Brier ↓"], horizontal_spacing=0.08)
     for i, col in enumerate(["roc_auc", "log_loss", "brier"], 1):
-        fig.add_trace(go.Bar(x=[th.MODEL_NAMES.get(k, k) for k in mt.model], y=mt[col],
+        fig.add_trace(go.Bar(x=[th.MODEL_SHORT.get(k, k) for k in mt.model], y=mt[col],
+                             customdata=[th.MODEL_NAMES.get(k, k) for k in mt.model],
                              marker_color=[th.LIME if k == best else th.MODEL_COLORS.get(k, th.MUTED) for k in mt.model],
                              text=[f"{v:.3f}" for v in mt[col]], textposition="outside", cliponaxis=False,
                              textfont=dict(color=th.TEXT, size=11), showlegend=False,
-                             hovertemplate="%{x}: %{y:.4f}<extra></extra>"), row=1, col=i)
+                             hovertemplate="%{customdata}: %{y:.4f}<extra></extra>"), row=1, col=i)
         lo = 0.45 if col == "roc_auc" else 0
         fig.update_yaxes(range=[lo, mt[col].max() * 1.15], showgrid=False, showticklabels=False, row=1, col=i)
-        fig.update_xaxes(tickangle=-30, tickfont=dict(size=10), row=1, col=i)
+        fig.update_xaxes(tickfont=dict(size=11), row=1, col=i)
     fig.update_annotations(font=dict(size=12, color=th.MUTED))
     st.plotly_chart(th.style(fig, 380), width="stretch")
-    st.caption(f"Lime = the selected model ({th.MODEL_NAMES.get(best, best)}). ROC-AUC axis starts at 0.45.")
+    fig.update_layout(margin=dict(r=24))
+    st.caption("Lime = selected model · LR logistic regression · GBT gradient-boosted trees · RF random forest · "
+               "SB StatsBomb benchmark · Base constant rate · AUC axis starts at 0.45")
     cols = [k for k in ["roc_auc", "pr_auc", "log_loss", "brier", "mean_pred", "goal_rate", "cv_auc_mean",
                         "fit_seconds"] if k in mt.columns]
     tbl = mt[["model"] + cols].copy()
     tbl["model"] = tbl.model.map(lambda k: th.MODEL_NAMES.get(k, k))
-    st.dataframe(tbl, hide_index=True, width="stretch", column_config={
-        c: st.column_config.NumberColumn(c, format="%.4f" if c in ("log_loss", "brier") else "%.3f") for c in cols})
+    with st.expander("Metrics table"):
+        st.dataframe(tbl, hide_index=True, width="stretch", column_config={
+            c: st.column_config.NumberColumn(c, format="%.4f" if c in ("log_loss", "brier") else "%.3f") for c in cols})
 
     left, right = st.columns(2)
     cal = load_calibration(tag)
@@ -761,7 +753,7 @@ def page_xg() -> None:
                                                        + "<extra>%{fullData.name}</extra>"))
             fig.update_layout(xaxis_title="Mean predicted goal probability", yaxis_title="Observed goal rate",
                               xaxis_range=[0, 1], yaxis_range=[0, 1.05])
-            st.plotly_chart(th.style(fig, 430, "Calibration (10 bins, test set)"), width="stretch")
+            st.plotly_chart(th.style(fig, 430, "Calibration"), width="stretch")
     with right:
         fi = pd.DataFrame(rep.get("feature_importance", [])).head(12)
         if fi.empty:
@@ -775,12 +767,11 @@ def page_xg() -> None:
                          color_discrete_map={"raises xG": th.LIME, "lowers xG": th.AWAY},
                          labels={"importance": "standardised coefficient" if linear else "importance", "feature": ""})
             fig.update_traces(hovertemplate="%{y}: %{x:+.3f}<extra></extra>")
-            st.plotly_chart(th.style(fig, 430, "What drives the prediction" + (" (LR coefficients)" if linear else "")),
-                            width="stretch")
+            st.plotly_chart(th.style(fig, 430, "Feature effects" if linear else "Feature importance"), width="stretch")
 
     pred = load_predictions(tag)
     if not pred.empty:
-        th.section("Our xG vs StatsBomb's", f"{len(pred):,} test shots")
+        th.section("Our xG vs StatsBomb", f"{len(pred):,} test shots")
         p = pred.assign(result=pred.label.map({1: "Goal", 0: "No goal"}))
         fig = px.scatter(p, x="statsbomb_xg", y="xg_pred", color="result", opacity=0.55, render_mode="webgl",
                          color_discrete_map={"Goal": th.GOAL, "No goal": th.NO_GOAL},
@@ -789,9 +780,9 @@ def page_xg() -> None:
                                  name="agreement", hoverinfo="skip"))
         fig.update_traces(selector=dict(mode="markers"), marker_size=5)
         r = p.statsbomb_xg.corr(p.xg_pred)
-        st.plotly_chart(th.style(fig, 430, f"Shot-by-shot agreement (r = {r:.2f})"), width="stretch")
+        st.plotly_chart(th.style(fig, 430, f"Agreement · r = {r:.2f}"), width="stretch")
 
-    with st.expander("Features used and deliberately excluded"):
+    with st.expander("Features used and excluded"):
         c1, c2 = st.columns(2)
         c1.dataframe(pd.DataFrame(rep["features"].items(), columns=["feature", "meaning"]), hide_index=True,
                      width="stretch")
@@ -801,9 +792,7 @@ def page_xg() -> None:
 
 # ================================================================= DATA QUALITY
 def page_quality() -> None:
-    th.hero("Data Quality", "Trust the numbers: every cleaning rule, counted per league",
-            "<code>src/clean.py</code> applies ten rules (R1–R10) on the way from bronze to silver and counts every row "
-            "each rule touches. The tables below are read from the run's report; nothing is assumed to be zero.")
+    th.hero("Data Quality", "Every cleaning rule, counted per league", "Read from the pipeline's report, never assumed.")
     reps = load_quality()
     if not reps:
         empty("No data-quality report found. Run `python src/clean.py --leagues PL LL SA L1`.")
@@ -820,16 +809,16 @@ def page_quality() -> None:
         return int(get.loc[check, col]) if check in get.index and col in get.columns and pd.notna(get.loc[check, col]) else 0
 
     th.kpis([
-        ("Events checked", f"{val('events_raw_rows'):,}", "bronze → silver"),
-        ("Matches", f"{val('matches_rows'):,}", "in the matches files"),
-        ("Duplicate event ids", f"{val('R1_duplicate_event_id'):,}", "R1, dropped if found"),
-        ("Score mismatches", f"{val('R9_score_mismatch_matches'):,}", "R9: event goals vs final score"),
-        ("Team names fixed", f"{val('R10_team_name_standardised'):,}", "R10: event rows renamed"),
-        ("Shots without freeze frame", f"{val('R8_shots_without_freeze_frame'):,}",
-         f"{val('R8b_of_which_penalties'):,} of them penalties"),
+        ("Events", f"{val('events_raw_rows'):,}", "bronze → silver", "🗂️"),
+        ("Matches", f"{val('matches_rows'):,}", "matches files", "🏟️"),
+        ("Duplicates", f"{val('R1_duplicate_event_id'):,}", "R1 event ids", "🧬"),
+        ("Mismatches", f"{val('R9_score_mismatch_matches'):,}", "R9 goals vs score", "✅"),
+        ("Names fixed", f"{val('R10_team_name_standardised'):,}", "R10 event rows", "🏷️"),
+        ("No frame", f"{val('R8_shots_without_freeze_frame'):,}",
+         f"{val('R8b_of_which_penalties'):,} penalties", "📷"),
     ])
 
-    th.section("Validation checks", "checks that must be 0, per league")
+    th.section("Validation", "must be 0")
     must = q[q.action == "must be 0"]
     if not show_l:
         st.caption("This report has no per-league breakdown (older format); totals only.")
@@ -839,22 +828,22 @@ def page_quality() -> None:
                         if c in q.columns else "<td>–</td>" for c in show_l)
         rows_html.append(f"<tr><td><b>{th.esc(r.check)}</b><br><span class='fsa-note'>{th.esc(r.description)}</span></td>"
                          f"{cells}<td>{th.status_chip(r.total == 0, format(int(r.total), ','))}</td></tr>")
-    head = "".join(f"<th>{th.esc(c)}</th>" for c in show_l)
+    head = "".join(f"<th>{clubs.flag_img(c, 12)} {th.esc(c)}</th>" for c in show_l)
     st.markdown(f"<div class='fsa-cmp'><table style='width:100%;border-collapse:collapse'>"
                 f"<thead><tr style='color:{th.MUTED};text-align:left'><th>Check</th>{head}<th>Total</th></tr></thead>"
                 f"<tbody>{''.join(rows_html)}</tbody></table></div>", unsafe_allow_html=True)
     if val("R10_team_name_standardised"):
         by = {c: val("R10_team_name_standardised", c) for c in lcols}
         where = ", ".join(f"{k}: {v:,}" for k, v in by.items() if v) or "see report"
-        st.caption(f"R9 is 0 only after R10: when Ligue 1 was added, R9 flagged 14 matches because Marseille and Caen "
-                   f"appear under two spellings. R10 now takes one name per team id from the matches file ({where} "
-                   "event rows renamed).")
+        st.caption(f"R10 fixed two-way spellings of Marseille and Caen ({where} rows), which had caused 14 R9 "
+                   "mismatches.")
 
-    th.section("Cleaning rules per league", "rows affected by each rule")
+    th.section("Cleaning rules", "rows affected")
     rule_rows = q[~q.check.isin(must.check)].copy()
-    tbl = rule_rows[["check", "description"] + show_l + ["total", "action"]]
-    st.dataframe(tbl, hide_index=True, width="stretch", height=min(36 * len(tbl) + 40, 620),
-                 column_config={c: st.column_config.NumberColumn(c, format="localized") for c in show_l + ["total"]})
+    tbl = rule_rows[["check"] + show_l + ["total", "action", "description"]]
+    st.dataframe(tbl, hide_index=True, width="stretch", height=35 * len(tbl) + 40,
+                 column_config={**{c: st.column_config.NumberColumn(c, format="localized") for c in show_l + ["total"]},
+                                "check": st.column_config.TextColumn("check", width="medium")})
 
     if show_l:
         per = q[q.check.isin(["R2_location_clipped", "R3_negative_duration", "R5_pass_outcome_unknown",
@@ -869,9 +858,9 @@ def page_quality() -> None:
             fig.update_traces(hovertemplate="%{x}<br>%{y:.1f} per 100k events (%{customdata[0]:,} rows)"
                                             "<extra>%{fullData.name}</extra>",
                               marker_line_color=th.NAVY_800, marker_line_width=2)
-            st.plotly_chart(th.style(fig, 400, "League-level comparison (normalised by event count)"), width="stretch")
+            st.plotly_chart(th.style(fig, 400, "Per 100,000 events"), width="stretch")
 
-    th.section("Missing values", "null share per column in the silver tables")
+    th.section("Missing values", "% null · silver tables")
     miss = load_missing().get(tag)
     if not miss:
         empty("This report has no per-column missing-value table. Re-run `src/clean.py` to generate it.")
@@ -888,19 +877,19 @@ def page_quality() -> None:
                                    hovertemplate="%{y} · %{x}<br>%{z:.2f}% null (%{customdata:,} rows)<extra></extra>"))
         fig.update_yaxes(autorange="reversed", tickfont=dict(size=11))
         st.plotly_chart(th.style(fig, max(380, 24 * len(piv) + 120)), width="stretch")
-        st.caption("How the nulls are handled: events.player / position are system events (R7, excluded from player "
-                   "stats); events.duration is null for instant events; events.x is null for non-spatial events "
-                   "(substitutions, half start); shots.opponents_in_cone is null when there is no freeze frame "
-                   "(penalties, R8) and is imputed with the training median inside the xG pipeline; passes.recipient "
-                   "is null when a pass did not reach a team-mate; matches.referee/stadium are metadata gaps with no "
-                   "effect on the analysis.")
+        with st.expander("How each null is handled"):
+            st.markdown("- **events.player / position**: system events (R7), excluded from player stats\n"
+                        "- **events.duration**: instant events\n"
+                        "- **events.x**: non-spatial events (substitutions, half start), kept null\n"
+                        "- **shots.opponents_in_cone / gk_distance**: no freeze frame (penalties, R8); median-imputed "
+                        "inside the xG pipeline\n"
+                        "- **passes.recipient**: pass did not reach a team-mate\n"
+                        "- **matches.referee / stadium**: metadata gaps, not used in any analysis")
 
 
 # ================================================================= FINDINGS
 def page_findings() -> None:
-    th.hero("Findings", "What the 2015/16 season tells us",
-            "Each statement below is generated from the gold tables when the page loads, for the leagues in view. "
-            "Change the sidebar selection and the findings are recomputed.")
+    th.hero("Findings", "What the 2015/16 season tells us", "Computed live from the gold tables for the leagues in view.")
     ts, ha, gt, sz = lt("team_season"), lt("home_away"), lt("goal_timing"), lt("shot_zones")
     ps, comp = lt("player_season"), lt("league_comparison")
     found = data.insights(ts, ha, gt, sz, ps, comp)
@@ -912,7 +901,7 @@ def page_findings() -> None:
         with cols[i % 2]:
             th.finding(f["kicker"], f["title"], f["body"], f["source"])
 
-    th.section("Evidence", "the charts behind the findings")
+    th.section("Evidence")
     left, right = st.columns(2)
     with left:
         if len(ts) > 2:
@@ -924,7 +913,7 @@ def page_findings() -> None:
             xs = np.linspace(ts.xg_diff.min(), ts.xg_diff.max(), 2)
             fig.add_trace(go.Scatter(x=xs, y=k * xs + b, mode="lines", name="linear fit",
                                      line=dict(color=th.LIME, dash="dot"), hoverinfo="skip"))
-            st.plotly_chart(th.style(fig, 420, f"xG difference vs points ({len(ts)} team-seasons)"), width="stretch")
+            st.plotly_chart(th.style(fig, 420, f"xG difference vs points · {len(ts)} teams"), width="stretch")
     with right:
         if not sz.empty:
             z = sz.groupby(["league", "distance_band"], as_index=False)[["shots", "goals"]].sum()
@@ -937,7 +926,7 @@ def page_findings() -> None:
             fig.update_traces(line_width=2, marker_size=8,
                               hovertemplate="%{x}: %{y:.1f}% (%{customdata[1]} of %{customdata[0]} shots)"
                                             "<extra>%{fullData.name}</extra>")
-            st.plotly_chart(th.style(fig, 420, "Shot conversion by distance"), width="stretch")
+            st.plotly_chart(th.style(fig, 420, "Conversion by distance"), width="stretch")
     if len(ts):
         t = ts.assign(gap=ts.goals_for - ts.xg).sort_values("gap")
         ext = pd.concat([t.head(6), t.tail(6)]).drop_duplicates("team")
@@ -948,7 +937,7 @@ def page_findings() -> None:
                                         "<extra>%{fullData.name}</extra>",
                           marker_line_color=th.NAVY_800, marker_line_width=2)
         fig.add_vline(x=0, line_color=th.FAINT)
-        st.plotly_chart(th.style(fig, 440, "Biggest over- and under-performers against xG (teams)"), width="stretch")
+        st.plotly_chart(th.style(fig, 440, "Goals minus xG · biggest gaps"), width="stretch")
     models = load_models()
     for tag, rep in sorted(models.items(), key=lambda kv: len(kv[0]), reverse=True):
         best, m = rep["best_model"], rep["metrics_test"]
