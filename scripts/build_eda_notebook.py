@@ -129,6 +129,20 @@ C.append(code("""ps = gold("player_season").where("minutes >= 900")
 over = ps.orderBy(F.desc("npg_minus_npxg")).select("league", "player", "team", "minutes", "non_penalty_goals", F.round("npxg", 1).alias("npxg"), F.round("npg_minus_npxg", 1).alias("npg_minus_npxg")).limit(8).toPandas()
 under = ps.orderBy("npg_minus_npxg").select("league", "player", "team", "minutes", "non_penalty_goals", F.round("npxg", 1).alias("npxg"), F.round("npg_minus_npxg", 1).alias("npg_minus_npxg")).limit(5).toPandas()
 display(over); display(under)"""))
+C.append(md("## 9b. Where does our xG model go wrong?\nTest-set predictions of the best model (held-out matches), joined in Spark with the shot features."))
+C.append(code("""import glob
+tags = sorted(Path(p).name.replace("xg_test_predictions_", "") for p in glob.glob(str(config.GOLD / "xg_test_predictions_*")))
+tag = max(tags, key=len)  # the run with the most leagues
+pred = gold(f"xg_test_predictions_{tag}").select("event_id", "label", "xg_pred", "statsbomb_xg")
+err = (pred.join(np_shots.select("event_id", "distance", "body_part", "shot_type", "play_pattern", "one_on_one", "opponents_in_cone"), "event_id")
+       .withColumn("abs_err", F.abs(F.col("label") - F.col("xg_pred"))))
+by_type = (err.groupBy("shot_type", "body_part").agg(F.count("*").alias("shots"), F.round(F.avg("label"), 3).alias("goal_rate"),
+           F.round(F.avg("xg_pred"), 3).alias("our_xg"), F.round(F.avg("statsbomb_xg"), 3).alias("statsbomb_xg"),
+           F.round(F.avg("abs_err"), 3).alias("mean_abs_err")).where("shots >= 50").orderBy(F.desc("shots")).toPandas())
+print("model run:", tag); display(by_type)
+surprise = err.where("label = 1").orderBy("xg_pred").select("distance", "body_part", "shot_type", "play_pattern", "opponents_in_cone",
+           F.round("xg_pred", 3).alias("our_xg"), F.round("statsbomb_xg", 3).alias("statsbomb_xg")).limit(8).toPandas()
+display(surprise)"""))
 C.append(md("## 10. Summary of patterns\nPrinted from the numbers above, so it stays correct when more leagues are added."))
 C.append(code("""tot = volume.agg(F.sum("matches"), F.sum("events"), F.sum("shots")).first()
 inside = np_shots.where("x >= 102 and y between 18 and 62").count() / np_shots.count() * 100

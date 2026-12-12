@@ -180,8 +180,10 @@ elif page == "Players":
                                       "npxg_p90", "key_passes_p90", "progressive_passes_p90", "pressures_p90",
                                       "interceptions_p90", "dribbles_p90", "pass_completion_pct"])
     top = f.sort_values(metric, ascending=False).head(15)
-    st.plotly_chart(px.bar(top[::-1], x=metric, y="player", color="team", orientation="h",
-                           title=f"Top 15 by {metric}"), width="stretch")
+    fig = px.bar(top, x=metric, y="player", color="team", orientation="h", title=f"Top 15 by {metric}",
+                 color_discrete_sequence=px.colors.qualitative.Dark24)
+    fig.update_yaxes(categoryorder="array", categoryarray=list(top["player"][::-1]))
+    st.plotly_chart(fig, width="stretch")
     st.plotly_chart(px.scatter(f, x="npxg", y="non_penalty_goals", hover_name="player", color="league",
                                title="Non-penalty goals vs non-penalty xG"), width="stretch")
     st.dataframe(f.drop(columns=["competition_id", "player_id"]).sort_values(metric, ascending=False),
@@ -190,7 +192,7 @@ elif page == "Players":
     st.subheader("Player roles (Spark MLlib KMeans)")
     roles_rep = data.role_reports()
     if roles_rep:
-        rtag = st.selectbox("Clustering run", list(roles_rep), key="roles_tag")
+        rtag = st.selectbox("Clustering run", sorted(roles_rep, key=len, reverse=True), key="roles_tag")
         rr = roles_rep[rtag]
         roles = data.filter_leagues(data.player_roles(rtag), leagues)
         st.markdown(f"{rr['players']} outfield players with {rr['min_minutes']:.0f}+ minutes, clustered on "
@@ -290,7 +292,7 @@ elif page == "xG model":
         st.warning("No model report found. Run `python src/xg_model.py`.")
         footer()
         st.stop()
-    tag = st.selectbox("Model run", list(models))
+    tag = st.selectbox("Model run", sorted(models, key=len, reverse=True))
     rep = models[tag]
     d = rep["data"]
     st.markdown(
