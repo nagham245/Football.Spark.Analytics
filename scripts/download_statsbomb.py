@@ -13,8 +13,9 @@ never leaves a half-written JSON behind. Uses only the standard library, so it
 works before the project's requirements are installed.
 
 Usage (from the repo root):
-    python scripts/download_statsbomb.py                 # default seasons
-    python scripts/download_statsbomb.py --seasons 2:27  # PL 2015/16 only
+    python scripts/download_statsbomb.py                      # Premier League 2015/16 (~1.1 GB)
+    python scripts/download_statsbomb.py --leagues PL LL SA L1  # all four 2015/16 leagues (~4.6 GB)
+    python scripts/download_statsbomb.py --seasons 2:27       # explicit competition:season pairs
 
 Data licence: StatsBomb Open Data user agreement. Credit "Data provided by
 StatsBomb" in the report and dashboard.
@@ -33,7 +34,9 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 BASE = "https://raw.githubusercontent.com/statsbomb/open-data/master/data"
-DEFAULT_SEASONS = [(2, 27), (11, 90)]  # PL 2015/16 (380), La Liga 2020/21 (35)
+# The four complete 2015/16 leagues in StatsBomb Open Data (competition, season).
+LEAGUE_SEASONS = {"PL": (2, 27), "LL": (11, 27), "SA": (12, 27), "L1": (7, 27)}
+DEFAULT_SEASONS = [LEAGUE_SEASONS["PL"]]  # Premier League first (~1.1 GB); others via --leagues
 HEADERS = {"User-Agent": "football-bigdata-student-project/1.0"}
 
 
@@ -77,14 +80,20 @@ def download_one(kind: str, match_id: int, out: pathlib.Path) -> str:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--leagues", nargs="*", default=None, choices=sorted(LEAGUE_SEASONS),
+                   help="league codes: PL (Premier League), LL (La Liga), SA (Serie A), L1 (Ligue 1)")
     p.add_argument("--seasons", nargs="*", default=None,
-                   help="competition:season pairs, e.g. 2:27 11:90")
+                   help="competition:season pairs, e.g. 2:27 11:27")
     p.add_argument("--out", default="data/raw")
     p.add_argument("--workers", type=int, default=8)
     args = p.parse_args()
 
-    seasons = ([tuple(map(int, s.split(":"))) for s in args.seasons]
-               if args.seasons else DEFAULT_SEASONS)
+    if args.seasons:
+        seasons = [tuple(map(int, s.split(":"))) for s in args.seasons]
+    elif args.leagues:
+        seasons = [LEAGUE_SEASONS[c] for c in args.leagues]
+    else:
+        seasons = DEFAULT_SEASONS
     out = pathlib.Path(args.out)
     for sub in ("matches", "events", "lineups"):
         (out / sub).mkdir(parents=True, exist_ok=True)
