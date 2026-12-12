@@ -187,6 +187,26 @@ elif page == "Players":
     st.dataframe(f.drop(columns=["competition_id", "player_id"]).sort_values(metric, ascending=False),
                  width="stretch", height=360)
 
+    st.subheader("Player roles (Spark MLlib KMeans)")
+    roles_rep = data.role_reports()
+    if roles_rep:
+        rtag = st.selectbox("Clustering run", list(roles_rep), key="roles_tag")
+        rr = roles_rep[rtag]
+        roles = data.filter_leagues(data.player_roles(rtag), leagues)
+        st.markdown(f"{rr['players']} outfield players with {rr['min_minutes']:.0f}+ minutes, clustered on "
+                    f"{len(rr['features'])} per-90 features. k = **{rr['best_k']}** was chosen by silhouette "
+                    f"({rr['silhouette_by_k'][str(rr['best_k'])]:.3f}). Labels list each cluster's most "
+                    "above-average features.")
+        rc = st.columns(2)
+        xf = rc[0].selectbox("x axis", rr["features"], index=rr["features"].index("npxg_p90"))
+        yf = rc[1].selectbox("y axis", rr["features"], index=rr["features"].index("pressures_p90"))
+        st.plotly_chart(px.scatter(roles, x=xf, y=yf, color="role", hover_name="player",
+                                   hover_data=["team", "position", "minutes"]), width="stretch")
+        st.dataframe(pd.DataFrame([{"role": c["label"], "players": c["players"], "examples": ", ".join(c["examples"])}
+                                   for c in rr["clusters"]]), width="stretch", hide_index=True)
+    else:
+        st.info("Run `python src/player_roles.py` to add KMeans player roles.")
+
     st.subheader("Player shot map")
     player = st.selectbox("Player", sorted(f.player.unique()) if len(f) else [])
     if player:

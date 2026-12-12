@@ -78,3 +78,14 @@ def key_findings(league_table: pd.DataFrame, team_season: pd.DataFrame, players:
             out.append(f"{league}: top scorer {top.player} ({int(top.goals)} goals); biggest finishing "
                        f"over-performance vs xG: {over.player} ({over.npg_minus_npxg:+.1f} non-penalty goals).")
     return out
+
+
+def role_reports(reports: Path | None = None) -> dict[str, dict]:
+    d = Path(reports or config.REPORTS) / "model"
+    return {p.stem.replace("player_roles_", ""): json.loads(p.read_text(encoding="utf-8"))
+            for p in sorted(d.glob("player_roles_*.json"))} if d.exists() else {}
+
+
+def player_roles(tag: str, gold: Path | None = None) -> pd.DataFrame:
+    p = gold_path(f"player_roles_{tag}", gold)
+    return pd.read_parquet(p) if p.exists() else pd.DataFrame()

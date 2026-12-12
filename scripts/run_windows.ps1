@@ -20,6 +20,7 @@ $stages += ,(@("src/clean.py", "--leagues") + $Leagues)
 $stages += ,(@("src/analytics.py", "--leagues") + $Leagues)
 $xg = @("src/xg_model.py", "--leagues") + $Leagues; if ($Quick) { $xg += "--quick" }
 $stages += ,$xg
+$stages += ,(@("src/player_roles.py", "--leagues") + $Leagues)
 
 # Spark and Java write normal log lines to stderr. Windows PowerShell 5.1 turns stderr
 # into errors, so judge each stage by its exit code instead.

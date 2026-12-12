@@ -11,4 +11,5 @@ LEAGUES=(PL)
 "$PY" src/clean.py --leagues "${LEAGUES[@]}"
 "$PY" src/analytics.py --leagues "${LEAGUES[@]}"
 "$PY" src/xg_model.py --leagues "${LEAGUES[@]}"
+"$PY" src/player_roles.py --leagues "${LEAGUES[@]}"
 echo "Done. Dashboard: streamlit run dashboard/app.py"
