@@ -1,0 +1,706 @@
+[
+ {
+  "table": "events",
+  "column": "duration",
+  "league": "La Liga",
+  "rows": 1295354,
+  "nulls": 328955,
+  "null_pct": 25.39
+ },
+ {
+  "table": "events",
+  "column": "duration",
+  "league": "Ligue 1",
+  "rows": 1358593,
+  "nulls": 357684,
+  "null_pct": 26.33
+ },
+ {
+  "table": "events",
+  "column": "duration",
+  "league": "Premier League",
+  "rows": 1313773,
+  "nulls": 340316,
+  "null_pct": 25.9
+ },
+ {
+  "table": "events",
+  "column": "duration",
+  "league": "Serie A",
+  "rows": 1353739,
+  "nulls": 357921,
+  "null_pct": 26.44
+ },
+ {
+  "table": "events",
+  "column": "play_pattern",
+  "league": "La Liga",
+  "rows": 1295354,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "events",
+  "column": "play_pattern",
+  "league": "Ligue 1",
+  "rows": 1358593,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "events",
+  "column": "play_pattern",
+  "league": "Premier League",
+  "rows": 1313773,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "events",
+  "column": "play_pattern",
+  "league": "Serie A",
+  "rows": 1353739,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "events",
+  "column": "player",
+  "league": "La Liga",
+  "rows": 1295354,
+  "nulls": 4853,
+  "null_pct": 0.37
+ },
+ {
+  "table": "events",
+  "column": "player",
+  "league": "Ligue 1",
+  "rows": 1358593,
+  "nulls": 5494,
+  "null_pct": 0.4
+ },
+ {
+  "table": "events",
+  "column": "player",
+  "league": "Premier League",
+  "rows": 1313773,
+  "nulls": 4737,
+  "null_pct": 0.36
+ },
+ {
+  "table": "events",
+  "column": "player",
+  "league": "Serie A",
+  "rows": 1353739,
+  "nulls": 5309,
+  "null_pct": 0.39
+ },
+ {
+  "table": "events",
+  "column": "position",
+  "league": "La Liga",
+  "rows": 1295354,
+  "nulls": 4853,
+  "null_pct": 0.37
+ },
+ {
+  "table": "events",
+  "column": "position",
+  "league": "Ligue 1",
+  "rows": 1358593,
+  "nulls": 5494,
+  "null_pct": 0.4
+ },
+ {
+  "table": "events",
+  "column": "position",
+  "league": "Premier League",
+  "rows": 1313773,
+  "nulls": 4737,
+  "null_pct": 0.36
+ },
+ {
+  "table": "events",
+  "column": "position",
+  "league": "Serie A",
+  "rows": 1353739,
+  "nulls": 5309,
+  "null_pct": 0.39
+ },
+ {
+  "table": "events",
+  "column": "possession_team",
+  "league": "La Liga",
+  "rows": 1295354,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "events",
+  "column": "possession_team",
+  "league": "Ligue 1",
+  "rows": 1358593,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "events",
+  "column": "possession_team",
+  "league": "Premier League",
+  "rows": 1313773,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "events",
+  "column": "possession_team",
+  "league": "Serie A",
+  "rows": 1353739,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "events",
+  "column": "x",
+  "league": "La Liga",
+  "rows": 1295354,
+  "nulls": 9182,
+  "null_pct": 0.71
+ },
+ {
+  "table": "events",
+  "column": "x",
+  "league": "Ligue 1",
+  "rows": 1358593,
+  "nulls": 10123,
+  "null_pct": 0.75
+ },
+ {
+  "table": "events",
+  "column": "x",
+  "league": "Premier League",
+  "rows": 1313773,
+  "nulls": 8077,
+  "null_pct": 0.61
+ },
+ {
+  "table": "events",
+  "column": "x",
+  "league": "Serie A",
+  "rows": 1353739,
+  "nulls": 10078,
+  "null_pct": 0.74
+ },
+ {
+  "table": "matches",
+  "column": "away_score",
+  "league": "La Liga",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "away_score",
+  "league": "Ligue 1",
+  "rows": 377,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "away_score",
+  "league": "Premier League",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "away_score",
+  "league": "Serie A",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "home_score",
+  "league": "La Liga",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "home_score",
+  "league": "Ligue 1",
+  "rows": 377,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "home_score",
+  "league": "Premier League",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "home_score",
+  "league": "Serie A",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "match_date",
+  "league": "La Liga",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "match_date",
+  "league": "Ligue 1",
+  "rows": 377,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "match_date",
+  "league": "Premier League",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "match_date",
+  "league": "Serie A",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "referee",
+  "league": "La Liga",
+  "rows": 380,
+  "nulls": 19,
+  "null_pct": 5.0
+ },
+ {
+  "table": "matches",
+  "column": "referee",
+  "league": "Ligue 1",
+  "rows": 377,
+  "nulls": 30,
+  "null_pct": 7.96
+ },
+ {
+  "table": "matches",
+  "column": "referee",
+  "league": "Premier League",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "referee",
+  "league": "Serie A",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "stadium",
+  "league": "La Liga",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "stadium",
+  "league": "Ligue 1",
+  "rows": 377,
+  "nulls": 5,
+  "null_pct": 1.33
+ },
+ {
+  "table": "matches",
+  "column": "stadium",
+  "league": "Premier League",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "stadium",
+  "league": "Serie A",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "body_part",
+  "league": "La Liga",
+  "rows": 365288,
+  "nulls": 29298,
+  "null_pct": 8.02
+ },
+ {
+  "table": "passes",
+  "column": "body_part",
+  "league": "Ligue 1",
+  "rows": 374239,
+  "nulls": 29583,
+  "null_pct": 7.9
+ },
+ {
+  "table": "passes",
+  "column": "body_part",
+  "league": "Premier League",
+  "rows": 368619,
+  "nulls": 28075,
+  "null_pct": 7.62
+ },
+ {
+  "table": "passes",
+  "column": "body_part",
+  "league": "Serie A",
+  "rows": 373667,
+  "nulls": 26631,
+  "null_pct": 7.13
+ },
+ {
+  "table": "passes",
+  "column": "end_x",
+  "league": "La Liga",
+  "rows": 365288,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "end_x",
+  "league": "Ligue 1",
+  "rows": 374239,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "end_x",
+  "league": "Premier League",
+  "rows": 368619,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "end_x",
+  "league": "Serie A",
+  "rows": 373667,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "height",
+  "league": "La Liga",
+  "rows": 365288,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "height",
+  "league": "Ligue 1",
+  "rows": 374239,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "height",
+  "league": "Premier League",
+  "rows": 368619,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "height",
+  "league": "Serie A",
+  "rows": 373667,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "length",
+  "league": "La Liga",
+  "rows": 365288,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "length",
+  "league": "Ligue 1",
+  "rows": 374239,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "length",
+  "league": "Premier League",
+  "rows": 368619,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "length",
+  "league": "Serie A",
+  "rows": 373667,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "recipient",
+  "league": "La Liga",
+  "rows": 365288,
+  "nulls": 35948,
+  "null_pct": 9.84
+ },
+ {
+  "table": "passes",
+  "column": "recipient",
+  "league": "Ligue 1",
+  "rows": 374239,
+  "nulls": 16241,
+  "null_pct": 4.34
+ },
+ {
+  "table": "passes",
+  "column": "recipient",
+  "league": "Premier League",
+  "rows": 368619,
+  "nulls": 28294,
+  "null_pct": 7.68
+ },
+ {
+  "table": "passes",
+  "column": "recipient",
+  "league": "Serie A",
+  "rows": 373667,
+  "nulls": 15455,
+  "null_pct": 4.14
+ },
+ {
+  "table": "shots",
+  "column": "body_part",
+  "league": "La Liga",
+  "rows": 9168,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "body_part",
+  "league": "Ligue 1",
+  "rows": 8814,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "body_part",
+  "league": "Premier League",
+  "rows": 9908,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "body_part",
+  "league": "Serie A",
+  "rows": 9998,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "end_x",
+  "league": "La Liga",
+  "rows": 9168,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "end_x",
+  "league": "Ligue 1",
+  "rows": 8814,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "end_x",
+  "league": "Premier League",
+  "rows": 9908,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "end_x",
+  "league": "Serie A",
+  "rows": 9998,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "gk_distance_to_goal",
+  "league": "La Liga",
+  "rows": 9168,
+  "nulls": 92,
+  "null_pct": 1.0
+ },
+ {
+  "table": "shots",
+  "column": "gk_distance_to_goal",
+  "league": "Ligue 1",
+  "rows": 8814,
+  "nulls": 89,
+  "null_pct": 1.01
+ },
+ {
+  "table": "shots",
+  "column": "gk_distance_to_goal",
+  "league": "Premier League",
+  "rows": 9908,
+  "nulls": 86,
+  "null_pct": 0.87
+ },
+ {
+  "table": "shots",
+  "column": "gk_distance_to_goal",
+  "league": "Serie A",
+  "rows": 9998,
+  "nulls": 119,
+  "null_pct": 1.19
+ },
+ {
+  "table": "shots",
+  "column": "opponents_in_cone",
+  "league": "La Liga",
+  "rows": 9168,
+  "nulls": 81,
+  "null_pct": 0.88
+ },
+ {
+  "table": "shots",
+  "column": "opponents_in_cone",
+  "league": "Ligue 1",
+  "rows": 8814,
+  "nulls": 83,
+  "null_pct": 0.94
+ },
+ {
+  "table": "shots",
+  "column": "opponents_in_cone",
+  "league": "Premier League",
+  "rows": 9908,
+  "nulls": 73,
+  "null_pct": 0.74
+ },
+ {
+  "table": "shots",
+  "column": "opponents_in_cone",
+  "league": "Serie A",
+  "rows": 9998,
+  "nulls": 117,
+  "null_pct": 1.17
+ },
+ {
+  "table": "shots",
+  "column": "statsbomb_xg",
+  "league": "La Liga",
+  "rows": 9168,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "statsbomb_xg",
+  "league": "Ligue 1",
+  "rows": 8814,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "statsbomb_xg",
+  "league": "Premier League",
+  "rows": 9908,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "statsbomb_xg",
+  "league": "Serie A",
+  "rows": 9998,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "technique",
+  "league": "La Liga",
+  "rows": 9168,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "technique",
+  "league": "Ligue 1",
+  "rows": 8814,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "technique",
+  "league": "Premier League",
+  "rows": 9908,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "technique",
+  "league": "Serie A",
+  "rows": 9998,
+  "nulls": 0,
+  "null_pct": 0.0
+ }
+]

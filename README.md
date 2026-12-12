@@ -85,10 +85,13 @@ Football.Spark.Analytics/
 │   ├── player_roles.py    # stage 5: MLlib KMeans player roles
 │   └── ingestion.py, transformations.py, streaming.py, ml_pipeline.py
 │                          #   original authors' pipeline (La Liga 2020/21), kept as baseline
-├── dashboard/             # Streamlit app (app.py), gold-table loaders, pitch drawing
+├── dashboard/             # Streamlit app (app.py), gold-table loaders (gold_data.py), theme.py, pitch.py
 ├── notebooks/02_eda.ipynb # exploratory analysis (executed, with outputs)
 ├── reports/               # generated: data quality, model metrics, figures, Spark plans
 ├── report/REPORT.md       # course report
+├── docs/ARCHITECTURE.md   # technical documentation: stages, Spark, ML, dashboard data flow
+├── docs/DEFENSE_GUIDE.md  # presentation flow, demo sequence, Q&A for the defense
+├── docs/RUBRIC_AUDIT.md   # criterion-by-criterion audit with evidence
 ├── presentation/          # slides (.pptx) and demo script
 ├── scripts/
 │   ├── download_statsbomb.py
@@ -110,7 +113,7 @@ These steps match the machine this was built for: project in `D:\Football.Spark.
 # 1. Get the code (first time only)
 cd D:\Football.Spark.Analytics
 git pull                                   # or: git clone https://github.com/nagham245/Football.Spark.Analytics.git
-git checkout claude/project-thread-x2qooa
+git checkout claude/project-thread-5zythg     # or main, once the pull request is merged
 
 # 2. Install the exact tested packages into the project venv (first time only)
 .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
@@ -186,7 +189,23 @@ streamlit run dashboard/app.py
 
 All numbers come from the generated reports; see [`report/REPORT.md`](report/REPORT.md) for the full write-up.
 
-- **Data quality:** 5,321,459 events, 0 duplicate ids, 15 off-pitch locations clipped, 5 negative durations nulled, 33,947 event rows with an inconsistent team name standardised. After cleaning, event-stream goals match every final score (**0 mismatches** in 1,517 matches). League tables match the official 2015/16 tables (Leicester 81, Barcelona 91, Juventus 91; PSG 93 from 37 published matches).
+- **Data quality** (per league in `reports/data_quality_PL_LL_SA_L1.md`):
+
+  | Check | Premier League | La Liga | Serie A | Ligue 1 |
+  |---|---:|---:|---:|---:|
+  | Events | 1,313,773 | 1,295,354 | 1,353,739 | 1,358,593 |
+  | Duplicate event ids / match ids / lineups | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+  | R2 locations clipped to the pitch | 3 | 9 | 1 | 2 |
+  | R3 negative durations nulled | 2 | 2 | 0 | 1 |
+  | R5 passes with unknown outcome | 1,961 | 2,465 | 2,699 | 2,495 |
+  | R7 system events (no player) | 4,737 | 4,853 | 5,309 | 5,494 |
+  | R8 shots without freeze frame (all penalties) | 73 | 81 | 117 | 83 |
+  | R10 event rows with team name standardised | 0 | 0 | 0 | 33,947 |
+  | **R9 score mismatches** | **0** | **0** | **0** | **0** |
+  | Events without location (non-spatial) | 8,077 | 9,182 | 10,078 | 10,123 |
+  | Matches without referee / stadium | 0 / 0 | 19 / 0 | 0 / 0 | 30 / 5 |
+
+  After cleaning, event-stream goals match every final score (**0 mismatches** in 1,517 matches). League tables match the official 2015/16 tables (Leicester 81, Barcelona 91, Juventus 91; PSG 93 from 37 published matches).
 - **Home advantage** in all four leagues: home teams win 41.3% (Premier League) to 48.2% (La Liga) of matches against 27.6–30.5% for away teams, and also create more xG (La Liga 1.47 vs 1.11 per match).
 - **What wins points:** across all 80 team-seasons, points correlate more with xG difference (r = 0.89) than with possession (r = 0.64).
 - **Shot quality:** conversion falls from 42% at 3–6 yards to 3.5% at 39–42 yards; with no opponent between shooter and goal 44% of shots go in, with three or more only 4.5%.
@@ -205,7 +224,21 @@ All numbers come from the generated reports; see [`report/REPORT.md`](report/REP
 
 ## 📊 Dashboard
 
-`dashboard/app.py` has seven pages, each with StatsBomb attribution: **Overview** (title, description, KPIs, league comparison, goal timing, home advantage) · **Leagues & teams** (final table, goals vs xG, possession vs points, season progression, pass network) · **Players** (filters by minutes, team and position, rankings, player roles, shot maps) · **Matches** (score, xG, shots, possession, shot map, cumulative xG timeline) · **xG model** (metrics, calibration, feature importance) · **Data quality** · **Findings** (sentences generated from the data at run time). The sidebar league filter applies everywhere.
+A football-broadcast style Streamlit app (deep navy, pitch green, lime accents; scoreboard header, player cards). It reads only the gold tables and reports, never starts Spark and needs no internet connection. Every page credits StatsBomb and states that the data is the historical 2015/16 season.
+
+| Page | What you can do |
+|---|---|
+| 🏟️ **Overview** | Project identity, 7 KPIs, a card per league (champion, top scorer, style), league comparison, goal timing, home advantage, headline findings |
+| 🏆 **Leagues & Teams** | Pick a league: table with xG/xGA/xGD, goals vs xG, xG difference vs points, head-to-head team comparison, season progression, pass network |
+| 🔎 **Scouting Center** | Search and filter players, top-player cards, top-15 ranking, percentile scouting profiles with side-by-side comparison, KMeans roles (scatter + cluster centres), shot maps |
+| ⚽ **Match Center** | Pick any match: scoreboard, mirrored team stats, shot map, cumulative xG race, shot list |
+| 🎯 **xG Analytics** | What xG is, how our model was built, model comparison vs baseline and StatsBomb, calibration, coefficients, our xG vs StatsBomb's |
+| 🧪 **Data Quality** | Must-be-zero checks per league, every cleaning rule per league, normalised league comparison, missing-value heatmap |
+| 💡 **Findings** | Findings computed from the gold tables for the leagues in view, with the charts behind them |
+
+The sidebar league filter applies everywhere. Screenshots: `report/figures/dashboard_*.png`.
+
+![Overview](report/figures/dashboard_overview.png)
 
 ## 🧪 Tests
 

@@ -1,0 +1,178 @@
+[
+ {
+  "table": "events",
+  "column": "duration",
+  "league": "Premier League",
+  "rows": 1313773,
+  "nulls": 340316,
+  "null_pct": 25.9
+ },
+ {
+  "table": "events",
+  "column": "play_pattern",
+  "league": "Premier League",
+  "rows": 1313773,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "events",
+  "column": "player",
+  "league": "Premier League",
+  "rows": 1313773,
+  "nulls": 4737,
+  "null_pct": 0.36
+ },
+ {
+  "table": "events",
+  "column": "position",
+  "league": "Premier League",
+  "rows": 1313773,
+  "nulls": 4737,
+  "null_pct": 0.36
+ },
+ {
+  "table": "events",
+  "column": "possession_team",
+  "league": "Premier League",
+  "rows": 1313773,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "events",
+  "column": "x",
+  "league": "Premier League",
+  "rows": 1313773,
+  "nulls": 8077,
+  "null_pct": 0.61
+ },
+ {
+  "table": "matches",
+  "column": "away_score",
+  "league": "Premier League",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "home_score",
+  "league": "Premier League",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "match_date",
+  "league": "Premier League",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "referee",
+  "league": "Premier League",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "matches",
+  "column": "stadium",
+  "league": "Premier League",
+  "rows": 380,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "body_part",
+  "league": "Premier League",
+  "rows": 368619,
+  "nulls": 28075,
+  "null_pct": 7.62
+ },
+ {
+  "table": "passes",
+  "column": "end_x",
+  "league": "Premier League",
+  "rows": 368619,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "height",
+  "league": "Premier League",
+  "rows": 368619,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "length",
+  "league": "Premier League",
+  "rows": 368619,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "passes",
+  "column": "recipient",
+  "league": "Premier League",
+  "rows": 368619,
+  "nulls": 28294,
+  "null_pct": 7.68
+ },
+ {
+  "table": "shots",
+  "column": "body_part",
+  "league": "Premier League",
+  "rows": 9908,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "end_x",
+  "league": "Premier League",
+  "rows": 9908,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "gk_distance_to_goal",
+  "league": "Premier League",
+  "rows": 9908,
+  "nulls": 86,
+  "null_pct": 0.87
+ },
+ {
+  "table": "shots",
+  "column": "opponents_in_cone",
+  "league": "Premier League",
+  "rows": 9908,
+  "nulls": 73,
+  "null_pct": 0.74
+ },
+ {
+  "table": "shots",
+  "column": "statsbomb_xg",
+  "league": "Premier League",
+  "rows": 9908,
+  "nulls": 0,
+  "null_pct": 0.0
+ },
+ {
+  "table": "shots",
+  "column": "technique",
+  "league": "Premier League",
+  "rows": 9908,
+  "nulls": 0,
+  "null_pct": 0.0
+ }
+]

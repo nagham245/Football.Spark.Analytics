@@ -3,114 +3,252 @@
   "check": "events_raw_rows",
   "description": "Events in bronze",
   "rows": 5321459,
-  "action": null
+  "action": null,
+  "by_league": {
+   "La Liga": 1295354,
+   "Ligue 1": 1358593,
+   "Premier League": 1313773,
+   "Serie A": 1353739
+  }
  },
  {
   "check": "R1_duplicate_event_id",
   "description": "Duplicate event ids dropped",
   "rows": 0,
-  "action": "drop duplicates"
+  "action": "drop duplicates",
+  "by_league": {
+   "La Liga": 0,
+   "Ligue 1": 0,
+   "Premier League": 0,
+   "Serie A": 0
+  }
+ },
+ {
+  "check": "duplicate_match_id",
+  "description": "Duplicate match ids in the matches file",
+  "rows": 0,
+  "action": "must be 0",
+  "by_league": {
+   "La Liga": 0,
+   "Ligue 1": 0,
+   "Premier League": 0,
+   "Serie A": 0
+  }
+ },
+ {
+  "check": "duplicate_lineup",
+  "description": "Duplicate team lineups (same match and team)",
+  "rows": 0,
+  "action": "must be 0",
+  "by_league": {
+   "La Liga": 0,
+   "Ligue 1": 0,
+   "Premier League": 0,
+   "Serie A": 0
+  }
  },
  {
   "check": "R2_location_clipped",
   "description": "Locations outside the 120x80 pitch, clipped",
   "rows": 15,
-  "action": "clip + flag"
+  "action": "clip + flag",
+  "by_league": {
+   "La Liga": 9,
+   "Ligue 1": 2,
+   "Premier League": 3,
+   "Serie A": 1
+  }
  },
  {
   "check": "R3_negative_duration",
   "description": "Negative durations set to null",
   "rows": 5,
-  "action": "null + flag"
+  "action": "null + flag",
+  "by_league": {
+   "La Liga": 2,
+   "Ligue 1": 1,
+   "Premier League": 2,
+   "Serie A": 0
+  }
  },
  {
   "check": "null_location",
   "description": "Events without location (non-spatial types)",
-  "rows": 0,
-  "action": "keep"
+  "rows": 37460,
+  "action": "keep",
+  "by_league": {
+   "La Liga": 9182,
+   "Ligue 1": 10123,
+   "Premier League": 8077,
+   "Serie A": 10078
+  }
  },
  {
   "check": "null_duration",
   "description": "Events without duration (instant events, after R3)",
   "rows": 1384876,
-  "action": "keep"
+  "action": "keep",
+  "by_league": {
+   "La Liga": 328955,
+   "Ligue 1": 357684,
+   "Premier League": 340316,
+   "Serie A": 357921
+  }
  },
  {
   "check": "R4_pass_outcome_null_to_complete",
   "description": "Passes with null outcome recoded to Complete",
   "rows": 1136687,
-  "action": "recode"
+  "action": "recode",
+  "by_league": {
+   "La Liga": 276763,
+   "Ligue 1": 288249,
+   "Premier League": 282379,
+   "Serie A": 289296
+  }
  },
  {
   "check": "R5_pass_outcome_unknown",
   "description": "Passes with outcome Unknown (excluded from completion %)",
   "rows": 9620,
-  "action": "exclude from rate"
+  "action": "exclude from rate",
+  "by_league": {
+   "La Liga": 2465,
+   "Ligue 1": 2495,
+   "Premier League": 1961,
+   "Serie A": 2699
+  }
  },
  {
   "check": "R6_under_pressure_true",
   "description": "Events flagged under pressure (null recoded to false)",
   "rows": 1124389,
-  "action": "recode"
+  "action": "recode",
+  "by_league": {
+   "La Liga": 265717,
+   "Ligue 1": 292141,
+   "Premier League": 279690,
+   "Serie A": 286841
+  }
  },
  {
   "check": "R7_system_events",
   "description": "Events without a player (system events)",
   "rows": 20393,
-  "action": "exclude from player stats"
+  "action": "exclude from player stats",
+  "by_league": {
+   "La Liga": 4853,
+   "Ligue 1": 5494,
+   "Premier League": 4737,
+   "Serie A": 5309
+  }
  },
  {
   "check": "R8_shots_without_freeze_frame",
   "description": "Shots without freeze frame",
   "rows": 354,
-  "action": "features null"
+  "action": "features null",
+  "by_league": {
+   "La Liga": 81,
+   "Ligue 1": 83,
+   "Premier League": 73,
+   "Serie A": 117
+  }
  },
  {
   "check": "R8b_of_which_penalties",
   "description": "...of which penalties",
   "rows": 354,
-  "action": "info"
+  "action": "info",
+  "by_league": {
+   "La Liga": 81,
+   "Ligue 1": 83,
+   "Premier League": 73,
+   "Serie A": 117
+  }
  },
  {
   "check": "R10_team_name_standardised",
   "description": "Event rows whose team name was replaced by the canonical name for that team id",
   "rows": 33947,
-  "action": "rename"
+  "action": "rename",
+  "by_league": {
+   "La Liga": 0,
+   "Ligue 1": 33947,
+   "Premier League": 0,
+   "Serie A": 0
+  }
  },
  {
   "check": "R9_score_mismatch_matches",
   "description": "Matches whose event goals differ from the final score",
   "rows": 0,
-  "action": "must be 0"
+  "action": "must be 0",
+  "by_league": {
+   "La Liga": 0,
+   "Ligue 1": 0,
+   "Premier League": 0,
+   "Serie A": 0
+  }
  },
  {
   "check": "matches_rows",
   "description": "Matches",
   "rows": 1517,
-  "action": null
+  "action": null,
+  "by_league": {
+   "La Liga": 380,
+   "Ligue 1": 377,
+   "Premier League": 380,
+   "Serie A": 380
+  }
  },
  {
   "check": "matches_without_events",
   "description": "Matches without events",
   "rows": 0,
-  "action": "must be 0"
+  "action": "must be 0",
+  "by_league": {
+   "La Liga": 0,
+   "Ligue 1": 0,
+   "Premier League": 0,
+   "Serie A": 0
+  }
  },
  {
   "check": "events_silver_rows",
   "description": "Events in silver",
   "rows": 5321459,
-  "action": null
+  "action": null,
+  "by_league": {
+   "La Liga": 1295354,
+   "Ligue 1": 1358593,
+   "Premier League": 1313773,
+   "Serie A": 1353739
+  }
  },
  {
   "check": "shots_rows",
   "description": "Shots",
   "rows": 37888,
-  "action": null
+  "action": null,
+  "by_league": {
+   "La Liga": 9168,
+   "Ligue 1": 8814,
+   "Premier League": 9908,
+   "Serie A": 9998
+  }
  },
  {
   "check": "passes_rows",
   "description": "Passes",
   "rows": 1481813,
-  "action": null
+  "action": null,
+  "by_league": {
+   "La Liga": 365288,
+   "Ligue 1": 374239,
+   "Premier League": 368619,
+   "Serie A": 373667
+  }
  }
 ]

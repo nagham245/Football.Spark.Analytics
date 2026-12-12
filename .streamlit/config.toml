@@ -4,6 +4,13 @@ gatherUsageStats = false
 [server]
 headless = true
 
+[client]
+toolbarMode = "minimal"
+
 [theme]
-base = "light"
-primaryColor = "#1d4e89"
+base = "dark"
+primaryColor = "#c4e538"
+backgroundColor = "#0b1426"
+secondaryBackgroundColor = "#13213d"
+textColor = "#eef2f8"
+font = "sans serif"

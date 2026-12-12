@@ -56,7 +56,8 @@ def test_key_findings_are_data_driven():
     assert "top scorer Q (9 goals)" in text and "P (+2.5" in text
 
 
-PAGES = ["Overview", "Leagues & teams", "Players", "Matches", "xG model", "Data quality", "Findings"]
+PAGES = ["Overview", "Leagues & Teams", "Scouting Center", "Match Center", "xG Analytics", "Data Quality",
+         "Findings"]
 
 
 @pytest.mark.skipif(not gold_data.available(), reason="gold tables not built yet; run the pipeline first")
@@ -68,3 +69,35 @@ def test_every_page_renders_without_errors(page):
     at.run()
     at.sidebar.radio[0].set_value(page).run()
     assert not at.exception, [e.value for e in at.exception]
+
+
+def test_quality_frame_handles_per_league_and_old_reports():
+    new = [{"check": "R9_score_mismatch_matches", "description": "d", "rows": 1, "action": "must be 0",
+            "by_league": {"La Liga": 1, "Premier League": 0}}]
+    old = [{"check": "R9_score_mismatch_matches", "description": "d", "rows": 0, "action": "must be 0"}]
+    f = gold_data.quality_frame(new)
+    assert f.loc[0, "La Liga"] == 1 and f.loc[0, "total"] == 1
+    assert list(gold_data.quality_frame(old).columns) == ["check", "description", "action", "total"]
+
+
+def test_position_group_and_tag_for():
+    assert gold_data.position_group("Left Center Back") == "Defender"
+    assert gold_data.position_group("Right Wing") == "Forward"
+    assert gold_data.position_group("Center Defensive Midfield") == "Midfielder"
+    assert gold_data.position_group(None) == "Other"
+    assert gold_data.tag_for(["Premier League"], ["PL", "PL_LL_SA_L1"]) == "PL_LL_SA_L1"
+    assert gold_data.tag_for(["La Liga"], ["PL"]) == "PL"  # falls back to what exists
+
+
+def test_insights_are_computed_from_inputs():
+    ts = pd.DataFrame({"league": ["L"] * 3, "team": ["A", "B", "C"], "position": [1, 2, 3], "points": [80, 60, 30],
+                       "xg_diff": [10.0, 20.0, -30.0], "avg_possession_pct": [45.0, 60.0, 50.0],
+                       "goals_for": [70, 60, 30], "xg": [60.0, 61.0, 35.0]})
+    ha = pd.DataFrame({"league": ["L"], "home_win_pct": [45.0], "away_win_pct": [30.0],
+                       "home_xg_per_match": [1.5], "away_xg_per_match": [1.1]})
+    gt = pd.DataFrame({"league": ["L", "L"], "interval_start": [0, 75], "goals": [10, 30]})
+    out = gold_data.insights(ts, ha, gt, pd.DataFrame(), pd.DataFrame(), pd.DataFrame())
+    text = " ".join(f["title"] + " " + f["body"] for f in out)
+    assert "A (xG-difference rank 2)" in text          # champion A, but B had the better xGD
+    assert "A outscored their xG by +10.0" in text
+    assert "most goals in 1 of 1 leagues" in text

@@ -34,6 +34,14 @@ def test_off_pitch_location_is_clipped_and_flagged(spark):
     assert r.x == 120.0 and r.y == pytest.approx(2.8) and r.flag_location_clipped
 
 
+def test_missing_location_stays_null(spark):
+    """Non-spatial events (Half Start, Substitution...) have no location; clipping must not turn
+    that into (0, 0)."""
+    df = _rows(spark, [_ev("a", "Half Start")])
+    r = clean.clean_events(df).first()
+    assert r.x is None and r.y is None and not r.flag_location_clipped
+
+
 def test_negative_duration_becomes_null(spark):
     df = _rows(spark, [_ev("a", "Dribble", duration=-2660.4, player=Row(id=1, name="P"))])
     r = clean.clean_events(df).first()
@@ -130,3 +138,42 @@ def test_r10_team_names_standardised_by_id(spark):
                    "e2": ("Olympique de Marseille", "Olympique de Marseille"), "e3": (None, None)}
     lineups = spark.createDataFrame([(140, "Caen")], "team_id int, team_name string")
     assert clean.standardise_lineup_names(lineups, names).first().team_name == "Stade Malherbe Caen"
+
+
+def test_quality_report_is_split_by_league(spark, tmp_path):
+    """Every check carries per-league counts that add up to the total; R9 flags a wrong score."""
+    import json
+    import config
+    ev = spark.createDataFrame(
+        [("Premier League", 1, "Shot", "A", False, True, None, 1.0), ("Premier League", 1, "Pass", "A", True, False, 3.0, None),
+         ("La Liga", 2, "Shot", "C", False, False, 5.0, 1.0)],
+        "league string, match_id long, type string, team string, flag_location_clipped boolean, "
+        "flag_negative_duration boolean, x double, duration double")
+    ev = (ev.withColumn("under_pressure", F.lit(False)).withColumn("is_system_event", F.lit(False))
+            .withColumn("player", F.lit("p")).withColumn("position", F.lit("x"))
+            .withColumn("play_pattern", F.lit("Regular Play")).withColumn("possession_team", F.col("team")))
+    shots = spark.createDataFrame(
+        [("Premier League", 1, "A", 1, 1, True, "Open Play", 0.3), ("La Liga", 2, "C", 1, 1, False, "Penalty", 0.8)],
+        "league string, match_id long, team string, period int, is_goal int, has_freeze_frame boolean, "
+        "shot_type string, statsbomb_xg double")
+    passes = spark.createDataFrame([("Premier League", "Complete", True)], "league string, outcome string, outcome_known boolean")
+    matches = spark.createDataFrame(
+        [("Premier League", 1, "A", "B", 1, 0), ("La Liga", 2, "C", "D", 2, 0)],  # La Liga score is wrong on purpose
+        "league string, match_id long, home_team string, away_team string, home_score long, away_score long")
+    bronze = ev.select("league")
+    rows = {r["check"]: r for r in clean.quality_report(bronze, ev, shots, passes, matches,
+                                                         renamed={"La Liga": 4})}
+    assert rows["R9_score_mismatch_matches"]["by_league"] == {"La Liga": 1, "Premier League": 0}
+    assert rows["R9_score_mismatch_matches"]["rows"] == 1
+    assert rows["R2_location_clipped"]["by_league"] == {"La Liga": 0, "Premier League": 1}
+    assert rows["R8b_of_which_penalties"]["by_league"]["La Liga"] == 1
+    assert rows["R10_team_name_standardised"]["by_league"] == {"La Liga": 4, "Premier League": 0}
+    for r in rows.values():
+        assert r["rows"] == sum(r["by_league"].values())
+    miss = clean.missing_values({"events": ev})
+    x_pl = next(m for m in miss if m["column"] == "x" and m["league"] == "Premier League")
+    assert (x_pl["nulls"], x_pl["rows"], x_pl["null_pct"]) == (1, 2, 50.0)
+    lg = [config.LEAGUES["PL"], config.LEAGUES["LL"]]
+    md = clean.write_report(list(rows.values()), lg, tmp_path, miss).read_text(encoding="utf-8")
+    assert "| Premier League | La Liga | Total |" in md and "Missing values per column" in md
+    assert json.loads((tmp_path / "data_quality_PL_LL.json").read_text())[0]["by_league"]

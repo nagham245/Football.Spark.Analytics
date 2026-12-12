@@ -49,7 +49,11 @@ KEYS = ["competition_id", "season_id", "league", "match_id"]
 
 # --------------------------------------------------------------------------- helpers
 def _clip(c, lo, hi):
-    return F.least(F.greatest(c, F.lit(lo)), F.lit(hi))
+    """Clip to [lo, hi] but keep nulls. (Spark's greatest/least skip nulls, so without the
+    guard a missing location would silently become 0.)"""
+    if isinstance(c, str):
+        c = F.col(c)
+    return F.when(c.isNull(), F.lit(None)).otherwise(F.least(F.greatest(c, F.lit(lo)), F.lit(hi)))
 
 
 def clock_to_minutes(col):
@@ -90,6 +94,14 @@ def team_name_mismatches(bronze_events: DataFrame, names: DataFrame) -> int:
     """Event rows whose team name differs from the canonical name (counted for the report)."""
     return (bronze_events.select(F.col("team.id").alias("team_id"), F.col("team.name").alias("name"))
             .join(F.broadcast(names), "team_id").filter(F.col("name") != F.col("canonical")).count())
+
+
+def team_name_mismatches_by_league(bronze_events: DataFrame, names: DataFrame) -> dict[str, int]:
+    """R10 count per league (same rule as team_name_mismatches)."""
+    rows = (bronze_events.select("league", F.col("team.id").alias("team_id"), F.col("team.name").alias("name"))
+            .join(F.broadcast(names), "team_id").filter(F.col("name") != F.col("canonical"))
+            .groupBy("league").count().collect())
+    return {r["league"]: int(r["count"]) for r in rows}
 
 
 def standardise_team_names(ev: DataFrame, names: DataFrame) -> DataFrame:
@@ -263,33 +275,30 @@ def build_player_minutes(bronze_lineups: DataFrame, events: DataFrame) -> DataFr
 
 
 # --------------------------------------------------------------------------- quality report
-def quality_report(bronze_events, events, shots, passes, matches) -> list[dict]:
-    """Every check returns rows affected; nothing is assumed."""
-    n_bronze = bronze_events.count()
-    checks = [
-        ("events_raw_rows", "Events in bronze", n_bronze, None),
-        ("R1_duplicate_event_id", "Duplicate event ids dropped", n_bronze - events.count(), "drop duplicates"),
-        ("R2_location_clipped", "Locations outside the 120x80 pitch, clipped",
-         events.filter("flag_location_clipped").count(), "clip + flag"),
-        ("R3_negative_duration", "Negative durations set to null",
-         events.filter("flag_negative_duration").count(), "null + flag"),
-        ("null_location", "Events without location (non-spatial types)",
-         events.filter(F.col("x").isNull()).count(), "keep"),
-        ("null_duration", "Events without duration (instant events, after R3)",
-         events.filter(F.col("duration").isNull()).count(), "keep"),
-        ("R4_pass_outcome_null_to_complete", "Passes with null outcome recoded to Complete",
-         passes.filter(F.col("outcome") == "Complete").count(), "recode"),
-        ("R5_pass_outcome_unknown", "Passes with outcome Unknown (excluded from completion %)",
-         passes.filter(~F.col("outcome_known")).count(), "exclude from rate"),
-        ("R6_under_pressure_true", "Events flagged under pressure (null recoded to false)",
-         events.filter("under_pressure").count(), "recode"),
-        ("R7_system_events", "Events without a player (system events)",
-         events.filter("is_system_event").count(), "exclude from player stats"),
-        ("R8_shots_without_freeze_frame", "Shots without freeze frame",
-         shots.filter(~F.col("has_freeze_frame")).count(), "features null"),
-        ("R8b_of_which_penalties", "...of which penalties",
-         shots.filter(~F.col("has_freeze_frame") & (F.col("shot_type") == "Penalty")).count(), "info"),
-    ]
+# Columns whose nulls are reported per league (silver tables). A null is not always an
+# error: e.g. a null pass recipient means the pass did not reach a team-mate.
+MISSING_COLUMNS = {
+    "events": ["player", "position", "x", "duration", "play_pattern", "possession_team"],
+    "shots": ["statsbomb_xg", "end_x", "body_part", "technique", "opponents_in_cone", "gk_distance_to_goal"],
+    "passes": ["recipient", "end_x", "length", "height", "body_part"],
+    "matches": ["match_date", "home_score", "away_score", "referee", "stadium"],
+}
+
+
+def _by_league(df: DataFrame, **conds) -> dict[str, dict[str, int]]:
+    """One Spark pass per table: conditional counts grouped by league.
+    Returns {check_name: {league: rows}}."""
+    aggs = [F.sum(F.when(c, 1).otherwise(0)).alias(n) for n, c in conds.items()]
+    out: dict[str, dict[str, int]] = {n: {} for n in conds}
+    for r in df.groupBy("league").agg(*aggs).collect():
+        for n in conds:
+            out[n][r["league"]] = int(r[n] or 0)
+    return out
+
+
+def score_mismatches(events: DataFrame, shots: DataFrame, matches: DataFrame) -> DataFrame:
+    """R9: matches whose goals in the event stream (shot goals in periods 1-4 plus
+    'Own Goal For' events) differ from the final score in the matches file."""
     # "Own Goal For" is recorded for the team that BENEFITS, so it counts for that team.
     goals = events.filter(F.col("type") == "Own Goal For").select("match_id", "team")
     shot_goals = shots.filter("is_goal = 1").filter(F.col("period") <= 4).select("match_id", "team")
@@ -297,31 +306,134 @@ def quality_report(bronze_events, events, shots, passes, matches) -> list[dict]:
     m = matches.alias("m")
     chk = (m.join(all_goals.alias("h"), (F.col("m.match_id") == F.col("h.match_id")) & (F.col("h.team") == F.col("m.home_team")), "left")
            .join(all_goals.alias("a"), (F.col("m.match_id") == F.col("a.match_id")) & (F.col("a.team") == F.col("m.away_team")), "left")
-           .select(F.coalesce("h.count", F.lit(0)).alias("hg"), F.coalesce("a.count", F.lit(0)).alias("ag"),
+           .select("m.league", "m.match_id", "m.home_team", "m.away_team",
+                   F.coalesce("h.count", F.lit(0)).alias("hg"), F.coalesce("a.count", F.lit(0)).alias("ag"),
                    "m.home_score", "m.away_score"))
-    mismatch = chk.filter((F.col("hg") != F.col("home_score")) | (F.col("ag") != F.col("away_score"))).count()
-    checks.append(("R9_score_mismatch_matches", "Matches whose event goals differ from the final score",
-                   mismatch, "must be 0"))
-    checks += [
-        ("matches_rows", "Matches", matches.count(), None),
-        ("matches_without_events", "Matches without events",
-         matches.join(events.select("match_id").distinct(), "match_id", "left_anti").count(), "must be 0"),
-        ("events_silver_rows", "Events in silver", events.count(), None),
-        ("shots_rows", "Shots", shots.count(), None),
-        ("passes_rows", "Passes", passes.count(), None),
+    return chk.filter((F.col("hg") != F.col("home_score")) | (F.col("ag") != F.col("away_score")))
+
+
+def quality_report(bronze_events, events, shots, passes, matches, bronze_matches=None,
+                   bronze_lineups=None, renamed: dict[str, int] | None = None) -> list[dict]:
+    """Every check returns rows affected, in total and per league; nothing is assumed.
+
+    Each row: {check, description, rows, action, by_league: {league: rows}}.
+    """
+    b = _by_league(bronze_events, events_raw_rows=F.lit(True))
+    ev = _by_league(events, n=F.lit(True), clipped=F.col("flag_location_clipped"),
+                    negdur=F.col("flag_negative_duration"), noloc=F.col("x").isNull(),
+                    nodur=F.col("duration").isNull(), press=F.col("under_pressure"),
+                    system=F.col("is_system_event"))
+    pa = _by_league(passes, n=F.lit(True), complete=F.col("outcome") == "Complete",
+                    unknown=~F.col("outcome_known"))
+    sh = _by_league(shots, n=F.lit(True), noff=~F.col("has_freeze_frame"),
+                    noff_pen=~F.col("has_freeze_frame") & (F.col("shot_type") == "Penalty"))
+    ma = _by_league(matches, n=F.lit(True))
+    leagues = sorted(set(b["events_raw_rows"]) | set(ma["n"]))
+    r1 = {lg: b["events_raw_rows"].get(lg, 0) - ev["n"].get(lg, 0) for lg in leagues}
+
+    mism = score_mismatches(events, shots, matches)
+    mism_by = {lg: 0 for lg in leagues}
+    for r in mism.groupBy("league").count().collect():
+        mism_by[r["league"]] = int(r["count"])
+    no_events = (matches.join(events.select("match_id").distinct(), "match_id", "left_anti")
+                 .groupBy("league").count().collect())
+    no_ev_by = {lg: 0 for lg in leagues}
+    for r in no_events:
+        no_ev_by[r["league"]] = int(r["count"])
+
+    checks = [
+        ("events_raw_rows", "Events in bronze", b["events_raw_rows"], None),
+        ("R1_duplicate_event_id", "Duplicate event ids dropped", r1, "drop duplicates"),
     ]
-    return [{"check": c, "description": d, "rows": int(v), "action": a} for c, d, v, a in checks]
+    if bronze_matches is not None:
+        dup_m = (bronze_matches.groupBy("league", "match_id").count().filter("count > 1")
+                 .groupBy("league").agg(F.sum(F.col("count") - 1).alias("n")).collect())
+        d = {lg: 0 for lg in leagues}
+        d.update({r["league"]: int(r["n"]) for r in dup_m})
+        checks.append(("duplicate_match_id", "Duplicate match ids in the matches file", d, "must be 0"))
+    if bronze_lineups is not None:
+        dup_l = (bronze_lineups.groupBy("league", "match_id", "team_id").count().filter("count > 1")
+                 .groupBy("league").agg(F.sum(F.col("count") - 1).alias("n")).collect())
+        d = {lg: 0 for lg in leagues}
+        d.update({r["league"]: int(r["n"]) for r in dup_l})
+        checks.append(("duplicate_lineup", "Duplicate team lineups (same match and team)", d, "must be 0"))
+    checks += [
+        ("R2_location_clipped", "Locations outside the 120x80 pitch, clipped", ev["clipped"], "clip + flag"),
+        ("R3_negative_duration", "Negative durations set to null", ev["negdur"], "null + flag"),
+        ("null_location", "Events without location (non-spatial types)", ev["noloc"], "keep"),
+        ("null_duration", "Events without duration (instant events, after R3)", ev["nodur"], "keep"),
+        ("R4_pass_outcome_null_to_complete", "Passes with null outcome recoded to Complete",
+         pa["complete"], "recode"),
+        ("R5_pass_outcome_unknown", "Passes with outcome Unknown (excluded from completion %)",
+         pa["unknown"], "exclude from rate"),
+        ("R6_under_pressure_true", "Events flagged under pressure (null recoded to false)", ev["press"], "recode"),
+        ("R7_system_events", "Events without a player (system events)", ev["system"], "exclude from player stats"),
+        ("R8_shots_without_freeze_frame", "Shots without freeze frame", sh["noff"], "features null"),
+        ("R8b_of_which_penalties", "...of which penalties", sh["noff_pen"], "info"),
+    ]
+    if renamed is not None:
+        checks.append(("R10_team_name_standardised", "Event rows whose team name was replaced by the "
+                       "canonical name for that team id", renamed, "rename"))
+    checks += [
+        ("R9_score_mismatch_matches", "Matches whose event goals differ from the final score", mism_by, "must be 0"),
+        ("matches_rows", "Matches", ma["n"], None),
+        ("matches_without_events", "Matches without events", no_ev_by, "must be 0"),
+        ("events_silver_rows", "Events in silver", ev["n"], None),
+        ("shots_rows", "Shots", sh["n"], None),
+        ("passes_rows", "Passes", pa["n"], None),
+    ]
+    rows = []
+    for c, desc, by, a in checks:
+        by = {lg: int(by.get(lg, 0)) for lg in leagues}
+        rows.append({"check": c, "description": desc, "rows": sum(by.values()), "action": a, "by_league": by})
+    return rows
 
 
-def write_report(rows: list[dict], leagues: list[config.League], out_dir: Path) -> Path:
+def missing_values(tables: dict[str, DataFrame]) -> list[dict]:
+    """Null counts per column and league for the columns in MISSING_COLUMNS (one pass per table)."""
+    out = []
+    for t, cols in MISSING_COLUMNS.items():
+        if t not in tables:
+            continue
+        df = tables[t]
+        aggs = [F.count("*").alias("_rows")] + [F.sum(F.col(c).isNull().cast("int")).alias(c) for c in cols]
+        for r in df.groupBy("league").agg(*aggs).collect():
+            for c in cols:
+                n = int(r[c] or 0)
+                out.append({"table": t, "column": c, "league": r["league"], "rows": int(r["_rows"]),
+                            "nulls": n, "null_pct": round(100.0 * n / r["_rows"], 2) if r["_rows"] else 0.0})
+    return sorted(out, key=lambda d: (d["table"], d["column"], d["league"]))
+
+
+def write_report(rows: list[dict], leagues: list[config.League], out_dir: Path,
+                 missing: list[dict] | None = None) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     tag = "_".join(lg.code for lg in leagues)
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     (out_dir / f"data_quality_{tag}.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
-    lines = [f"# Data-quality report: {', '.join(lg.name for lg in leagues)} 2015/16", "",
+    names = [lg.name for lg in leagues]
+    lines = [f"# Data-quality report: {', '.join(names)} 2015/16", "",
              f"Generated by `src/clean.py` on {stamp}. Every number is computed from the data.", "",
-             "| Check | Description | Rows | Action |", "|---|---|---:|---|"]
-    lines += [f"| {r['check']} | {r['description']} | {r['rows']:,} | {r['action'] or ''} |" for r in rows]
+             "| Check | Description | " + " | ".join(names) + " | Total | Action |",
+             "|---|---|" + "---:|" * (len(names) + 1) + "---|"]
+    for r in rows:
+        per = " | ".join(f"{r.get('by_league', {}).get(n, 0):,}" for n in names)
+        lines.append(f"| {r['check']} | {r['description']} | {per} | {r['rows']:,} | {r['action'] or ''} |")
+    if missing:
+        (out_dir / f"missing_values_{tag}.json").write_text(json.dumps(missing, indent=1), encoding="utf-8")
+        lines += ["", "## Missing values per column (silver)", "",
+                  "Null count (and % of the table's rows) per league. Nulls are kept unless a rule above "
+                  "says otherwise; most are structural (e.g. a pass with no recipient was not completed).", "",
+                  "| Table | Column | " + " | ".join(names) + " |", "|---|---|" + "---:|" * len(names)]
+        keyed = {(m["table"], m["column"], m["league"]): m for m in missing}
+        for t, cols in MISSING_COLUMNS.items():
+            for c in cols:
+                cells = []
+                for n in names:
+                    m = keyed.get((t, c, n))
+                    cells.append(f"{m['nulls']:,} ({m['null_pct']:.1f}%)" if m else "–")
+                if any(k[0] == t for k in keyed):
+                    lines.append(f"| {t} | {c} | " + " | ".join(cells) + " |")
     path = out_dir / f"data_quality_{tag}.md"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
@@ -338,7 +450,7 @@ def run(leagues, bronze: Path = config.BRONZE, silver: Path = config.SILVER,
     b_lineups = spark.read.parquet(str(bronze / "lineups")).filter(sel)
 
     names = canonical_team_names(b_matches).cache()
-    renamed = team_name_mismatches(b_events, names)
+    renamed = team_name_mismatches_by_league(b_events, names)
     deduped = standardise_team_names(dedupe_events(b_events), names)
     b_lineups = standardise_lineup_names(b_lineups, names)
     tables = {
@@ -356,11 +468,10 @@ def run(leagues, bronze: Path = config.BRONZE, silver: Path = config.SILVER,
     logger.info("Wrote silver/player_minutes")
 
     read = {n: spark.read.parquet(str(silver / n)).filter(sel) for n in ("events", "shots", "passes", "matches")}
-    rows = quality_report(b_events, read["events"], read["shots"], read["passes"], read["matches"])
-    rows.insert(next(i for i, r in enumerate(rows) if r["check"] == "R9_score_mismatch_matches"),
-                {"check": "R10_team_name_standardised", "description": "Event rows whose team name was replaced "
-                 "by the canonical name for that team id", "rows": renamed, "action": "rename"})
-    path = write_report(rows, leagues, reports)
+    rows = quality_report(b_events, read["events"], read["shots"], read["passes"], read["matches"],
+                          bronze_matches=b_matches, bronze_lineups=b_lineups, renamed=renamed)
+    missing = missing_values(read)
+    path = write_report(rows, leagues, reports, missing)
     logger.info("Quality report: %s", path)
     return rows
 
