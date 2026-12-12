@@ -1,0 +1,165 @@
+{
+ "model_tag": "PL",
+ "players": 300,
+ "min_minutes": 900,
+ "features": [
+  "shots_p90",
+  "npxg_p90",
+  "key_passes_p90",
+  "progressive_passes_p90",
+  "pressures_p90",
+  "interceptions_p90",
+  "ball_recoveries_p90",
+  "dribbles_p90",
+  "clearances_p90",
+  "carries_p90",
+  "pass_completion_pct"
+ ],
+ "silhouette_by_k": {
+  "3": 0.3689388259881252,
+  "4": 0.38907931056741607,
+  "5": 0.36711643633679525,
+  "6": 0.358043724726726,
+  "7": 0.3362914998148697,
+  "8": 0.3023077710785144
+ },
+ "best_k": 4,
+ "clusters": [
+  {
+   "cluster": 0,
+   "label": "high npxg, shots, dribbles",
+   "highest": [
+    "npxg_p90",
+    "shots_p90",
+    "dribbles_p90"
+   ],
+   "lowest": [
+    "interceptions_p90",
+    "progressive_passes_p90"
+   ],
+   "centroid_z": {
+    "shots_p90": 1.186727382387692,
+    "npxg_p90": 1.3924876033316456,
+    "key_passes_p90": 0.08060117790069835,
+    "progressive_passes_p90": -1.0108800103903508,
+    "pressures_p90": -0.019556295846294685,
+    "interceptions_p90": -1.0430308623061733,
+    "ball_recoveries_p90": -0.6089404918039346,
+    "dribbles_p90": 0.501946674635029,
+    "clearances_p90": -0.754382039848193,
+    "carries_p90": -0.666041955876471,
+    "pass_completion_pct": -0.7891029843923084
+   },
+   "players": 62,
+   "examples": [
+    "Harry Kane",
+    "Troy Deeney",
+    "Jamie Vardy",
+    "Romelu Lukaku",
+    "Odion Ighalo"
+   ]
+  },
+  {
+   "cluster": 1,
+   "label": "high interceptions, pressures, progressive_passes",
+   "highest": [
+    "interceptions_p90",
+    "pressures_p90",
+    "progressive_passes_p90"
+   ],
+   "lowest": [
+    "npxg_p90",
+    "shots_p90"
+   ],
+   "centroid_z": {
+    "shots_p90": -0.567833663092632,
+    "npxg_p90": -0.6004929567548271,
+    "key_passes_p90": -0.1575503414710751,
+    "progressive_passes_p90": 0.4513477216690605,
+    "pressures_p90": 0.4599742735767862,
+    "interceptions_p90": 0.5782374253805146,
+    "ball_recoveries_p90": 0.41296172193466796,
+    "dribbles_p90": -0.31773702871788345,
+    "clearances_p90": -0.08594590288220169,
+    "carries_p90": 0.30887268855354466,
+    "pass_completion_pct": 0.3675010083883211
+   },
+   "players": 107,
+   "examples": [
+    "Simon Francis",
+    "Andrew Surman",
+    "Darren Fletcher",
+    "Aaron Cresswell",
+    "Charlie Daniels"
+   ]
+  },
+  {
+   "cluster": 2,
+   "label": "high key_passes, dribbles, carries",
+   "highest": [
+    "key_passes_p90",
+    "dribbles_p90",
+    "carries_p90"
+   ],
+   "lowest": [
+    "clearances_p90",
+    "interceptions_p90"
+   ],
+   "centroid_z": {
+    "shots_p90": 0.7180733204772485,
+    "npxg_p90": 0.32446747168451556,
+    "key_passes_p90": 1.3560566428831242,
+    "progressive_passes_p90": 0.5241561796774927,
+    "pressures_p90": 0.4557406124353827,
+    "interceptions_p90": -0.4740129912454007,
+    "ball_recoveries_p90": 0.914237730144162,
+    "dribbles_p90": 1.1663194997794504,
+    "clearances_p90": -0.8426510311965408,
+    "carries_p90": 1.0297055302074671,
+    "pass_completion_pct": -0.11899137656470293
+   },
+   "players": 61,
+   "examples": [
+    "Moussa Sissoko",
+    "Georginio Wijnaldum",
+    "Ross Barkley",
+    "Mesut \u00d6zil",
+    "Robert Brady"
+   ]
+  },
+  {
+   "cluster": 3,
+   "label": "high clearances, interceptions, pass_completion_pct",
+   "highest": [
+    "clearances_p90",
+    "interceptions_p90",
+    "pass_completion_pct"
+   ],
+   "lowest": [
+    "pressures_p90",
+    "key_passes_p90"
+   ],
+   "centroid_z": {
+    "shots_p90": -0.8088766900891058,
+    "npxg_p90": -0.5982000115221537,
+    "key_passes_p90": -1.0122691672615534,
+    "progressive_passes_p90": -0.2513310362102102,
+    "pressures_p90": -1.082927632697209,
+    "interceptions_p90": 0.4530185916176698,
+    "ball_recoveries_p90": -0.888587075627982,
+    "dribbles_p90": -0.975261732015781,
+    "clearances_p90": 1.53385158545675,
+    "carries_p90": -0.779525910764897,
+    "pass_completion_pct": 0.24086073007452846
+   },
+   "players": 70,
+   "examples": [
+    "Wes Morgan",
+    "Toby Alderweireld",
+    "Craig Dawson",
+    "Ashley Williams",
+    "Steve Cook"
+   ]
+  }
+ ]
+}

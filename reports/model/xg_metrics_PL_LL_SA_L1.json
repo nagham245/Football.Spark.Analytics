@@ -1,0 +1,191 @@
+{
+ "model_tag": "PL_LL_SA_L1",
+ "competition_id": 0,
+ "best_model": "logistic_regression",
+ "data": {
+  "leagues": [
+   "Premier League",
+   "La Liga",
+   "Serie A",
+   "Ligue 1"
+  ],
+  "shots_non_penalty": 37488,
+  "train_shots": 29980,
+  "test_shots": 7508,
+  "train_matches": 1215,
+  "test_matches": 302,
+  "matches_in_both": 0,
+  "train_goal_rate": 0.09492995330220147
+ },
+ "features": {
+  "distance": "distance from shot location to goal centre (yards)",
+  "angle": "angle subtended by the goal posts from the shot location (radians)",
+  "opponents_in_cone": "opponents inside the triangle shot-post-post (freeze frame)",
+  "opponents_within_5y": "opponents within 5 yards of the shooter (freeze frame)",
+  "gk_distance_to_goal": "goalkeeper distance from goal centre (freeze frame; imputed if missing)",
+  "first_time": "shot taken first time",
+  "under_pressure": "shooter under pressure",
+  "one_on_one": "one-on-one with the goalkeeper",
+  "open_goal": "open goal",
+  "body_group": "Head / Right Foot / Left Foot / Other",
+  "technique": "shot technique",
+  "shot_type": "Open Play / Free Kick / Corner",
+  "play_pattern": "how the possession started"
+ },
+ "excluded": {
+  "statsbomb_xg": "the provider's own goal probability: target leakage; used only as benchmark",
+  "outcome, end_x/end_y/end_z": "known only after the shot: leakage",
+  "penalties": "different situation with a near-constant conversion rate; reported separately"
+ },
+ "metrics_test": {
+  "logistic_regression": {
+   "roc_auc": 0.7996071800234635,
+   "pr_auc": 0.38300005765930256,
+   "log_loss": 0.2564083872521218,
+   "brier": 0.07264636095718101,
+   "mean_pred": 0.09499412004155715,
+   "goal_rate": 0.09629728289824188,
+   "n": 7508,
+   "cv_auc_mean": 0.8049407552730227,
+   "fit_seconds": 38.7,
+   "best_params": {
+    "elasticNetParam": 0.5,
+    "maxIter": 100,
+    "regParam": 0.0
+   }
+  },
+  "random_forest": {
+   "roc_auc": 0.7901076432737983,
+   "pr_auc": 0.3728273435795234,
+   "log_loss": 0.2658210272415283,
+   "brier": 0.07465845963616762,
+   "mean_pred": 0.09433881802102292,
+   "goal_rate": 0.09629728289824188,
+   "n": 7508,
+   "cv_auc_mean": 0.7925614791534011,
+   "fit_seconds": 101.2,
+   "best_params": {
+    "maxDepth": 8,
+    "minInstancesPerNode": 5,
+    "numTrees": 200
+   }
+  },
+  "gradient_boosted_trees": {
+   "roc_auc": 0.8007248924943254,
+   "pr_auc": 0.3865965735195358,
+   "log_loss": 0.2570676758030194,
+   "brier": 0.07247681356673824,
+   "mean_pred": 0.09895358986613562,
+   "goal_rate": 0.09629728289824188,
+   "n": 7508,
+   "cv_auc_mean": 0.8056993501459311,
+   "fit_seconds": 126.4,
+   "best_params": {
+    "maxDepth": 3,
+    "maxIter": 60,
+    "minInstancesPerNode": 1,
+    "stepSize": 0.1
+   }
+  },
+  "baseline_constant_rate": {
+   "roc_auc": 0.5,
+   "pr_auc": 0.09629728289824188,
+   "log_loss": 0.31688108703008006,
+   "brier": 0.08702598579487829,
+   "mean_pred": 0.09492995330219917,
+   "goal_rate": 0.09629728289824188,
+   "n": 7508
+  },
+  "statsbomb_xg_benchmark": {
+   "roc_auc": 0.8114222549742076,
+   "pr_auc": 0.4124075980843409,
+   "log_loss": 0.2503377708564497,
+   "brier": 0.07061747036819559,
+   "mean_pred": 0.09203990571567658,
+   "goal_rate": 0.09629728289824188,
+   "n": 7508
+  }
+ },
+ "feature_importance": [
+  {
+   "feature": "distance_imp",
+   "importance": -0.9432434158061294
+  },
+  {
+   "feature": "angle_imp",
+   "importance": 0.5197567278927878
+  },
+  {
+   "feature": "body_group_ohe_Head",
+   "importance": -0.33916908783110117
+  },
+  {
+   "feature": "opponents_in_cone_imp",
+   "importance": -0.31123622948513363
+  },
+  {
+   "feature": "gk_distance_to_goal_imp",
+   "importance": 0.25052393330126327
+  },
+  {
+   "feature": "opponents_within_5y_imp",
+   "importance": -0.20263641664921075
+  },
+  {
+   "feature": "shot_type_ohe_Open Play",
+   "importance": -0.16933387025895014
+  },
+  {
+   "feature": "shot_type_ohe_Free Kick",
+   "importance": 0.16578217602651177
+  },
+  {
+   "feature": "body_group_ohe_Right Foot",
+   "importance": 0.15505656225906947
+  },
+  {
+   "feature": "body_group_ohe_Left Foot",
+   "importance": 0.10412979680674266
+  },
+  {
+   "feature": "technique_ohe_Backheel",
+   "importance": -0.08377029155767078
+  },
+  {
+   "feature": "technique_ohe_Normal",
+   "importance": 0.08114325521018799
+  },
+  {
+   "feature": "technique_ohe_Half Volley",
+   "importance": -0.07382827475782466
+  },
+  {
+   "feature": "under_pressure",
+   "importance": -0.0667701369752249
+  },
+  {
+   "feature": "technique_ohe_Lob",
+   "importance": 0.05970006792370126
+  },
+  {
+   "feature": "technique_ohe_Overhead Kick",
+   "importance": -0.05700001510941893
+  },
+  {
+   "feature": "technique_ohe_Diving Header",
+   "importance": 0.0551066115350792
+  },
+  {
+   "feature": "shot_type_ohe_Corner",
+   "importance": 0.05487135590626897
+  },
+  {
+   "feature": "one_on_one",
+   "importance": 0.0489231125009542
+  },
+  {
+   "feature": "open_goal",
+   "importance": 0.033075769781471934
+  }
+ ]
+}

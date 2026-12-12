@@ -1,0 +1,131 @@
+{
+ "model_tag": "PL_LL_SA_L1",
+ "players": 1251,
+ "min_minutes": 900,
+ "features": [
+  "shots_p90",
+  "npxg_p90",
+  "key_passes_p90",
+  "progressive_passes_p90",
+  "pressures_p90",
+  "interceptions_p90",
+  "ball_recoveries_p90",
+  "dribbles_p90",
+  "clearances_p90",
+  "carries_p90",
+  "pass_completion_pct"
+ ],
+ "silhouette_by_k": {
+  "3": 0.4072025167880353,
+  "4": 0.38025716282232225,
+  "5": 0.35793884899658607,
+  "6": 0.35000037159552605,
+  "7": 0.3173947980705662,
+  "8": 0.2942827114670346
+ },
+ "best_k": 3,
+ "clusters": [
+  {
+   "cluster": 0,
+   "label": "high clearances, interceptions, pass_completion_pct",
+   "highest": [
+    "clearances_p90",
+    "interceptions_p90",
+    "pass_completion_pct"
+   ],
+   "lowest": [
+    "shots_p90",
+    "key_passes_p90"
+   ],
+   "centroid_z": {
+    "shots_p90": -0.7929182344660028,
+    "npxg_p90": -0.6196507183850002,
+    "key_passes_p90": -0.7892560099546451,
+    "progressive_passes_p90": 0.12998972053070665,
+    "pressures_p90": -0.7156547696847043,
+    "interceptions_p90": 0.5565894646376068,
+    "ball_recoveries_p90": -0.4859860834676975,
+    "dribbles_p90": -0.7593262909319097,
+    "clearances_p90": 1.011893859612319,
+    "carries_p90": -0.4083006365325033,
+    "pass_completion_pct": 0.31172513393640927
+   },
+   "players": 479,
+   "examples": [
+    "Wes Morgan",
+    "Simon Francis",
+    "Toby Alderweireld",
+    "Craig Dawson",
+    "Dennis Appiah"
+   ]
+  },
+  {
+   "cluster": 1,
+   "label": "high ball_recoveries, carries, pressures",
+   "highest": [
+    "ball_recoveries_p90",
+    "carries_p90",
+    "pressures_p90"
+   ],
+   "lowest": [
+    "clearances_p90",
+    "npxg_p90"
+   ],
+   "centroid_z": {
+    "shots_p90": 0.007241363748935992,
+    "npxg_p90": -0.223997976512148,
+    "key_passes_p90": 0.56325887619399,
+    "progressive_passes_p90": 0.40577785883746625,
+    "pressures_p90": 0.685994941345817,
+    "interceptions_p90": 0.08885841821391127,
+    "ball_recoveries_p90": 0.8592975272664805,
+    "dribbles_p90": 0.3802106415761116,
+    "clearances_p90": -0.5082075304654423,
+    "carries_p90": 0.721094980986956,
+    "pass_completion_pct": 0.21571635990615098
+   },
+   "players": 481,
+   "examples": [
+    "Andrew Surman",
+    "Nampalys Mendy",
+    "Darren Fletcher",
+    "Charlie Daniels",
+    "Djibril Sidib\u00e9"
+   ]
+  },
+  {
+   "cluster": 2,
+   "label": "high npxg, shots, dribbles",
+   "highest": [
+    "npxg_p90",
+    "shots_p90",
+    "dribbles_p90"
+   ],
+   "lowest": [
+    "interceptions_p90",
+    "progressive_passes_p90"
+   ],
+   "centroid_z": {
+    "shots_p90": 1.293212159264527,
+    "npxg_p90": 1.3902258447036369,
+    "key_passes_p90": 0.3681309598589897,
+    "progressive_passes_p90": -0.8846880626633298,
+    "pressures_p90": 0.04410676251421409,
+    "interceptions_p90": -1.0630489784271675,
+    "ball_recoveries_p90": -0.6203944214231889,
+    "dribbles_p90": 0.6214294665232823,
+    "clearances_p90": -0.8255990948468147,
+    "carries_p90": -0.5198305187479567,
+    "pass_completion_pct": -0.8696766607230217
+   },
+   "players": 291,
+   "examples": [
+    "Rub\u00e9n Castro",
+    "Harry Kane",
+    "Troy Deeney",
+    "Jamie Vardy",
+    "Romelu Lukaku"
+   ]
+  }
+ ]
+}

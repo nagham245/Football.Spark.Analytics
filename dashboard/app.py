@@ -296,7 +296,7 @@ elif page == "xG model":
     st.markdown(
         f"Trained on **{d['train_shots']:,}** non-penalty shots from {d['train_matches']} matches and tested on "
         f"**{d['test_shots']:,}** shots from {d['test_matches']} *different* matches (matches in both sets: "
-        f"{d['matches_in_both']}). Hyper-parameters were tuned with 5-fold cross-validation where folds are also "
+        f"{d['matches_in_both']}). Hyper-parameters were tuned with 3-fold cross-validation where folds are also "
         f"split by match. Best model by test log loss: **{rep['best_model']}**. StatsBomb's own xG is shown only as "
         "an external benchmark and is never used as a feature.")
     mt = pd.DataFrame(rep["metrics_test"]).T.reset_index().rename(columns={"index": "model"})

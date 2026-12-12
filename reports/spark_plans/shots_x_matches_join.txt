@@ -1,0 +1,10 @@
+AdaptiveSparkPlan isFinalPlan=false
++- Project [competition_id#60, league#29, match_id#30L, match_date#99, home_team#102, away_team#103, event_id#31, team#35, player_id#36L, player#37, period#32L, minute#33L, second#34L, x#39, y#40, end_x#41, end_y#42, outcome#44, is_goal#45, statsbomb_xg#46, shot_type#47, body_part#48, play_pattern#38, distance#54, angle#55]
+   +- BroadcastHashJoin [match_id#30L], [match_id#98L], Inner, BuildRight, false
+      :- Project [league#29, match_id#30L, event_id#31, period#32L, minute#33L, second#34L, team#35, player_id#36L, player#37, play_pattern#38, x#39, y#40, end_x#41, end_y#42, outcome#44, is_goal#45, statsbomb_xg#46, shot_type#47, body_part#48, distance#54, angle#55, competition_id#60]
+      :  +- Filter isnotnull(match_id#30L)
+      :     +- FileScan parquet [league#29,match_id#30L,event_id#31,period#32L,minute#33L,second#34L,team#35,player_id#36L,player#37,play_pattern#38,x#39,y#40,end_x#41,end_y#42,outcome#44,is_goal#45,statsbomb_xg#46,shot_type#47,body_part#48,distance#54,angle#55,competition_id#60,season_id#61] Batched: true, DataFilters: [isnotnull(match_id#30L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/tmp/fsa4/processed/silver/shots], PartitionFilters: [competition_id#60 IN (2,11,12,7)], PushedFilters: [IsNotNull(match_id)], ReadSchema: struct<league:string,match_id:bigint,event_id:string,period:bigint,minute:bigint,second:bigint,te...
+      +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, true]),false), [plan_id=6404]
+         +- Project [match_id#98L, match_date#99, home_team#102, away_team#103]
+            +- Filter isnotnull(match_id#98L)
+               +- FileScan parquet [match_id#98L,match_date#99,home_team#102,away_team#103,competition_id#109,season_id#110] Batched: true, DataFilters: [isnotnull(match_id#98L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/tmp/fsa4/processed/silver/matches], PartitionFilters: [competition_id#109 IN (2,11,12,7)], PushedFilters: [IsNotNull(match_id)], ReadSchema: struct<match_id:bigint,match_date:date,home_team:string,away_team:string>

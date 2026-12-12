@@ -1,0 +1,116 @@
+[
+ {
+  "check": "events_raw_rows",
+  "description": "Events in bronze",
+  "rows": 1313773,
+  "action": null
+ },
+ {
+  "check": "R1_duplicate_event_id",
+  "description": "Duplicate event ids dropped",
+  "rows": 0,
+  "action": "drop duplicates"
+ },
+ {
+  "check": "R2_location_clipped",
+  "description": "Locations outside the 120x80 pitch, clipped",
+  "rows": 3,
+  "action": "clip + flag"
+ },
+ {
+  "check": "R3_negative_duration",
+  "description": "Negative durations set to null",
+  "rows": 2,
+  "action": "null + flag"
+ },
+ {
+  "check": "null_location",
+  "description": "Events without location (non-spatial types)",
+  "rows": 0,
+  "action": "keep"
+ },
+ {
+  "check": "null_duration",
+  "description": "Events without duration (instant events, after R3)",
+  "rows": 340316,
+  "action": "keep"
+ },
+ {
+  "check": "R4_pass_outcome_null_to_complete",
+  "description": "Passes with null outcome recoded to Complete",
+  "rows": 282379,
+  "action": "recode"
+ },
+ {
+  "check": "R5_pass_outcome_unknown",
+  "description": "Passes with outcome Unknown (excluded from completion %)",
+  "rows": 1961,
+  "action": "exclude from rate"
+ },
+ {
+  "check": "R6_under_pressure_true",
+  "description": "Events flagged under pressure (null recoded to false)",
+  "rows": 279690,
+  "action": "recode"
+ },
+ {
+  "check": "R7_system_events",
+  "description": "Events without a player (system events)",
+  "rows": 4737,
+  "action": "exclude from player stats"
+ },
+ {
+  "check": "R8_shots_without_freeze_frame",
+  "description": "Shots without freeze frame",
+  "rows": 73,
+  "action": "features null"
+ },
+ {
+  "check": "R8b_of_which_penalties",
+  "description": "...of which penalties",
+  "rows": 73,
+  "action": "info"
+ },
+ {
+  "check": "R10_team_name_standardised",
+  "description": "Event rows whose team name was replaced by the canonical name for that team id",
+  "rows": 0,
+  "action": "rename"
+ },
+ {
+  "check": "R9_score_mismatch_matches",
+  "description": "Matches whose event goals differ from the final score",
+  "rows": 0,
+  "action": "must be 0"
+ },
+ {
+  "check": "matches_rows",
+  "description": "Matches",
+  "rows": 380,
+  "action": null
+ },
+ {
+  "check": "matches_without_events",
+  "description": "Matches without events",
+  "rows": 0,
+  "action": "must be 0"
+ },
+ {
+  "check": "events_silver_rows",
+  "description": "Events in silver",
+  "rows": 1313773,
+  "action": null
+ },
+ {
+  "check": "shots_rows",
+  "description": "Shots",
+  "rows": 9908,
+  "action": null
+ },
+ {
+  "check": "passes_rows",
+  "description": "Passes",
+  "rows": 368619,
+  "action": null
+ }
+]
