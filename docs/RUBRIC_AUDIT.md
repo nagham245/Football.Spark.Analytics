@@ -1,5 +1,7 @@
 # Rubric audit (20 marks)
 
+> Superseded by [`FINAL_PROJECT_AUDIT.md`](FINAL_PROJECT_AUDIT.md) and [`REQUIREMENTS_TRACEABILITY.md`](REQUIREMENTS_TRACEABILITY.md). Kept for history.
+
 Audit of the repository against the course rubric, done on 12 Dec 2026 on branch
 `claude/project-thread-5zythg` (based on `claude/project-thread-x2qooa`). Status:
 **Complete** · **Needs verification** (done, but must be checked on the Windows machine or by the team) ·

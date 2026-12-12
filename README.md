@@ -113,7 +113,7 @@ These steps match the machine this was built for: project in `D:\Football.Spark.
 # 1. Get the code (first time only)
 cd D:\Football.Spark.Analytics
 git pull                                   # or: git clone https://github.com/nagham245/Football.Spark.Analytics.git
-git checkout claude/project-thread-5zythg     # or main, once the pull request is merged
+git checkout claude/project-thread-x2qooa     # the default branch; it has all merged work
 
 # 2. Install the exact tested packages into the project venv (first time only)
 .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
@@ -246,14 +246,13 @@ The sidebar league filter applies everywhere. Leagues carry their country flag; 
 
 ## 👥 Team
 
-| Member | Role |
+| Member | Responsibility (details in [`docs/TEAM_TASK_DISTRIBUTION.md`](docs/TEAM_TASK_DISTRIBUTION.md)) |
 |---|---|
-| _Name_ | Data & cleaning |
-| _Name_ | Spark engineering |
-| _Name_ | EDA & visualisation |
-| _Name_ | Modelling |
-| _Name_ | Dashboard |
-| _Name_ | Report, QA & presentation |
+| _Member 1_ | Dataset, collection and preprocessing |
+| _Member 2_ | Spark architecture and processing pipeline |
+| _Member 3_ | EDA and football analytics |
+| _Member 4_ | Machine learning and model evaluation |
+| _Member 5_ | Dashboard, integration, testing and presentation |
 
 ## 🙏 Credits
 
