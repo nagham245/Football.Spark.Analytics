@@ -1,0 +1,485 @@
+{
+ "fields": [
+  {
+   "metadata": {},
+   "name": "away_score",
+   "nullable": true,
+   "type": "long"
+  },
+  {
+   "metadata": {},
+   "name": "away_team",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "away_team_gender",
+      "nullable": true,
+      "type": "string"
+     },
+     {
+      "metadata": {},
+      "name": "away_team_group",
+      "nullable": true,
+      "type": "string"
+     },
+     {
+      "metadata": {},
+      "name": "away_team_id",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "away_team_name",
+      "nullable": true,
+      "type": "string"
+     },
+     {
+      "metadata": {},
+      "name": "country",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "managers",
+      "nullable": true,
+      "type": {
+       "containsNull": true,
+       "elementType": {
+        "fields": [
+         {
+          "metadata": {},
+          "name": "country",
+          "nullable": true,
+          "type": {
+           "fields": [
+            {
+             "metadata": {},
+             "name": "id",
+             "nullable": true,
+             "type": "long"
+            },
+            {
+             "metadata": {},
+             "name": "name",
+             "nullable": true,
+             "type": "string"
+            }
+           ],
+           "type": "struct"
+          }
+         },
+         {
+          "metadata": {},
+          "name": "dob",
+          "nullable": true,
+          "type": "string"
+         },
+         {
+          "metadata": {},
+          "name": "id",
+          "nullable": true,
+          "type": "long"
+         },
+         {
+          "metadata": {},
+          "name": "name",
+          "nullable": true,
+          "type": "string"
+         },
+         {
+          "metadata": {},
+          "name": "nickname",
+          "nullable": true,
+          "type": "string"
+         }
+        ],
+        "type": "struct"
+       },
+       "type": "array"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "competition",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "competition_id",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "competition_name",
+      "nullable": true,
+      "type": "string"
+     },
+     {
+      "metadata": {},
+      "name": "country_name",
+      "nullable": true,
+      "type": "string"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "competition_stage",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "id",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "name",
+      "nullable": true,
+      "type": "string"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "home_score",
+   "nullable": true,
+   "type": "long"
+  },
+  {
+   "metadata": {},
+   "name": "home_team",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "country",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "home_team_gender",
+      "nullable": true,
+      "type": "string"
+     },
+     {
+      "metadata": {},
+      "name": "home_team_group",
+      "nullable": true,
+      "type": "string"
+     },
+     {
+      "metadata": {},
+      "name": "home_team_id",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "home_team_name",
+      "nullable": true,
+      "type": "string"
+     },
+     {
+      "metadata": {},
+      "name": "managers",
+      "nullable": true,
+      "type": {
+       "containsNull": true,
+       "elementType": {
+        "fields": [
+         {
+          "metadata": {},
+          "name": "country",
+          "nullable": true,
+          "type": {
+           "fields": [
+            {
+             "metadata": {},
+             "name": "id",
+             "nullable": true,
+             "type": "long"
+            },
+            {
+             "metadata": {},
+             "name": "name",
+             "nullable": true,
+             "type": "string"
+            }
+           ],
+           "type": "struct"
+          }
+         },
+         {
+          "metadata": {},
+          "name": "dob",
+          "nullable": true,
+          "type": "string"
+         },
+         {
+          "metadata": {},
+          "name": "id",
+          "nullable": true,
+          "type": "long"
+         },
+         {
+          "metadata": {},
+          "name": "name",
+          "nullable": true,
+          "type": "string"
+         },
+         {
+          "metadata": {},
+          "name": "nickname",
+          "nullable": true,
+          "type": "string"
+         }
+        ],
+        "type": "struct"
+       },
+       "type": "array"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "kick_off",
+   "nullable": true,
+   "type": "string"
+  },
+  {
+   "metadata": {},
+   "name": "last_updated",
+   "nullable": true,
+   "type": "string"
+  },
+  {
+   "metadata": {},
+   "name": "last_updated_360",
+   "nullable": true,
+   "type": "string"
+  },
+  {
+   "metadata": {},
+   "name": "match_date",
+   "nullable": true,
+   "type": "string"
+  },
+  {
+   "metadata": {},
+   "name": "match_id",
+   "nullable": true,
+   "type": "long"
+  },
+  {
+   "metadata": {},
+   "name": "match_status",
+   "nullable": true,
+   "type": "string"
+  },
+  {
+   "metadata": {},
+   "name": "match_status_360",
+   "nullable": true,
+   "type": "string"
+  },
+  {
+   "metadata": {},
+   "name": "match_week",
+   "nullable": true,
+   "type": "long"
+  },
+  {
+   "metadata": {},
+   "name": "metadata",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "data_version",
+      "nullable": true,
+      "type": "string"
+     },
+     {
+      "metadata": {},
+      "name": "shot_fidelity_version",
+      "nullable": true,
+      "type": "string"
+     },
+     {
+      "metadata": {},
+      "name": "xy_fidelity_version",
+      "nullable": true,
+      "type": "string"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "referee",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "country",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "id",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "name",
+      "nullable": true,
+      "type": "string"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "season",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "season_id",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "season_name",
+      "nullable": true,
+      "type": "string"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "stadium",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "country",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "id",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "name",
+      "nullable": true,
+      "type": "string"
+     }
+    ],
+    "type": "struct"
+   }
+  }
+ ],
+ "type": "struct"
+}

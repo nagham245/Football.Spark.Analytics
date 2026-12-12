@@ -1,0 +1,177 @@
+{
+ "fields": [
+  {
+   "metadata": {},
+   "name": "lineup",
+   "nullable": true,
+   "type": {
+    "containsNull": true,
+    "elementType": {
+     "fields": [
+      {
+       "metadata": {},
+       "name": "cards",
+       "nullable": true,
+       "type": {
+        "containsNull": true,
+        "elementType": {
+         "fields": [
+          {
+           "metadata": {},
+           "name": "card_type",
+           "nullable": true,
+           "type": "string"
+          },
+          {
+           "metadata": {},
+           "name": "period",
+           "nullable": true,
+           "type": "long"
+          },
+          {
+           "metadata": {},
+           "name": "reason",
+           "nullable": true,
+           "type": "string"
+          },
+          {
+           "metadata": {},
+           "name": "time",
+           "nullable": true,
+           "type": "string"
+          }
+         ],
+         "type": "struct"
+        },
+        "type": "array"
+       }
+      },
+      {
+       "metadata": {},
+       "name": "country",
+       "nullable": true,
+       "type": {
+        "fields": [
+         {
+          "metadata": {},
+          "name": "id",
+          "nullable": true,
+          "type": "long"
+         },
+         {
+          "metadata": {},
+          "name": "name",
+          "nullable": true,
+          "type": "string"
+         }
+        ],
+        "type": "struct"
+       }
+      },
+      {
+       "metadata": {},
+       "name": "jersey_number",
+       "nullable": true,
+       "type": "long"
+      },
+      {
+       "metadata": {},
+       "name": "player_id",
+       "nullable": true,
+       "type": "long"
+      },
+      {
+       "metadata": {},
+       "name": "player_name",
+       "nullable": true,
+       "type": "string"
+      },
+      {
+       "metadata": {},
+       "name": "player_nickname",
+       "nullable": true,
+       "type": "string"
+      },
+      {
+       "metadata": {},
+       "name": "positions",
+       "nullable": true,
+       "type": {
+        "containsNull": true,
+        "elementType": {
+         "fields": [
+          {
+           "metadata": {},
+           "name": "end_reason",
+           "nullable": true,
+           "type": "string"
+          },
+          {
+           "metadata": {},
+           "name": "from",
+           "nullable": true,
+           "type": "string"
+          },
+          {
+           "metadata": {},
+           "name": "from_period",
+           "nullable": true,
+           "type": "long"
+          },
+          {
+           "metadata": {},
+           "name": "position",
+           "nullable": true,
+           "type": "string"
+          },
+          {
+           "metadata": {},
+           "name": "position_id",
+           "nullable": true,
+           "type": "long"
+          },
+          {
+           "metadata": {},
+           "name": "start_reason",
+           "nullable": true,
+           "type": "string"
+          },
+          {
+           "metadata": {},
+           "name": "to",
+           "nullable": true,
+           "type": "string"
+          },
+          {
+           "metadata": {},
+           "name": "to_period",
+           "nullable": true,
+           "type": "long"
+          }
+         ],
+         "type": "struct"
+        },
+        "type": "array"
+       }
+      }
+     ],
+     "type": "struct"
+    },
+    "type": "array"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "team_id",
+   "nullable": true,
+   "type": "long"
+  },
+  {
+   "metadata": {},
+   "name": "team_name",
+   "nullable": true,
+   "type": "string"
+  }
+ ],
+ "type": "struct"
+}

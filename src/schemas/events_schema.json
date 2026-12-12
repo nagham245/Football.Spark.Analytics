@@ -1,0 +1,1581 @@
+{
+ "fields": [
+  {
+   "metadata": {},
+   "name": "50_50",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "outcome",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "bad_behaviour",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "card",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "ball_receipt",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "outcome",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "ball_recovery",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "offensive",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "recovery_failure",
+      "nullable": true,
+      "type": "boolean"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "block",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "deflection",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "offensive",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "save_block",
+      "nullable": true,
+      "type": "boolean"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "carry",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "end_location",
+      "nullable": true,
+      "type": {
+       "containsNull": true,
+       "elementType": "double",
+       "type": "array"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "clearance",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "aerial_won",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "body_part",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "head",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "left_foot",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "other",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "right_foot",
+      "nullable": true,
+      "type": "boolean"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "counterpress",
+   "nullable": true,
+   "type": "boolean"
+  },
+  {
+   "metadata": {},
+   "name": "dribble",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "no_touch",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "nutmeg",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "outcome",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "overrun",
+      "nullable": true,
+      "type": "boolean"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "duel",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "outcome",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "type",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "duration",
+   "nullable": true,
+   "type": "double"
+  },
+  {
+   "metadata": {},
+   "name": "foul_committed",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "advantage",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "card",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "offensive",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "penalty",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "type",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "foul_won",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "advantage",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "defensive",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "penalty",
+      "nullable": true,
+      "type": "boolean"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "goalkeeper",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "body_part",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "end_location",
+      "nullable": true,
+      "type": {
+       "containsNull": true,
+       "elementType": "double",
+       "type": "array"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "lost_in_play",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "lost_out",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "outcome",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "penalty_saved_to_post",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "position",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "punched_out",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "saved_to_post",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "shot_saved_off_target",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "shot_saved_to_post",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "success_in_play",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "technique",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "type",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "half_end",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "early_video_end",
+      "nullable": true,
+      "type": "boolean"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "half_start",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "late_video_start",
+      "nullable": true,
+      "type": "boolean"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "id",
+   "nullable": true,
+   "type": "string"
+  },
+  {
+   "metadata": {},
+   "name": "index",
+   "nullable": true,
+   "type": "long"
+  },
+  {
+   "metadata": {},
+   "name": "injury_stoppage",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "in_chain",
+      "nullable": true,
+      "type": "boolean"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "interception",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "outcome",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "location",
+   "nullable": true,
+   "type": {
+    "containsNull": true,
+    "elementType": "double",
+    "type": "array"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "minute",
+   "nullable": true,
+   "type": "long"
+  },
+  {
+   "metadata": {},
+   "name": "miscontrol",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "aerial_won",
+      "nullable": true,
+      "type": "boolean"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "off_camera",
+   "nullable": true,
+   "type": "boolean"
+  },
+  {
+   "metadata": {},
+   "name": "out",
+   "nullable": true,
+   "type": "boolean"
+  },
+  {
+   "metadata": {},
+   "name": "pass",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "aerial_won",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "angle",
+      "nullable": true,
+      "type": "double"
+     },
+     {
+      "metadata": {},
+      "name": "assisted_shot_id",
+      "nullable": true,
+      "type": "string"
+     },
+     {
+      "metadata": {},
+      "name": "body_part",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "cross",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "cut_back",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "deflected",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "end_location",
+      "nullable": true,
+      "type": {
+       "containsNull": true,
+       "elementType": "double",
+       "type": "array"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "goal_assist",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "height",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "inswinging",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "length",
+      "nullable": true,
+      "type": "double"
+     },
+     {
+      "metadata": {},
+      "name": "miscommunication",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "no_touch",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "outcome",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "outswinging",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "recipient",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "shot_assist",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "straight",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "switch",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "technique",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "through_ball",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "type",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "period",
+   "nullable": true,
+   "type": "long"
+  },
+  {
+   "metadata": {},
+   "name": "play_pattern",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "id",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "name",
+      "nullable": true,
+      "type": "string"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "player",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "id",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "name",
+      "nullable": true,
+      "type": "string"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "player_off",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "permanent",
+      "nullable": true,
+      "type": "boolean"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "position",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "id",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "name",
+      "nullable": true,
+      "type": "string"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "possession",
+   "nullable": true,
+   "type": "long"
+  },
+  {
+   "metadata": {},
+   "name": "possession_team",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "id",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "name",
+      "nullable": true,
+      "type": "string"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "related_events",
+   "nullable": true,
+   "type": {
+    "containsNull": true,
+    "elementType": "string",
+    "type": "array"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "second",
+   "nullable": true,
+   "type": "long"
+  },
+  {
+   "metadata": {},
+   "name": "shot",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "aerial_won",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "body_part",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "deflected",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "end_location",
+      "nullable": true,
+      "type": {
+       "containsNull": true,
+       "elementType": "double",
+       "type": "array"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "first_time",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "follows_dribble",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "freeze_frame",
+      "nullable": true,
+      "type": {
+       "containsNull": true,
+       "elementType": {
+        "fields": [
+         {
+          "metadata": {},
+          "name": "location",
+          "nullable": true,
+          "type": {
+           "containsNull": true,
+           "elementType": "double",
+           "type": "array"
+          }
+         },
+         {
+          "metadata": {},
+          "name": "player",
+          "nullable": true,
+          "type": {
+           "fields": [
+            {
+             "metadata": {},
+             "name": "id",
+             "nullable": true,
+             "type": "long"
+            },
+            {
+             "metadata": {},
+             "name": "name",
+             "nullable": true,
+             "type": "string"
+            }
+           ],
+           "type": "struct"
+          }
+         },
+         {
+          "metadata": {},
+          "name": "position",
+          "nullable": true,
+          "type": {
+           "fields": [
+            {
+             "metadata": {},
+             "name": "id",
+             "nullable": true,
+             "type": "long"
+            },
+            {
+             "metadata": {},
+             "name": "name",
+             "nullable": true,
+             "type": "string"
+            }
+           ],
+           "type": "struct"
+          }
+         },
+         {
+          "metadata": {},
+          "name": "teammate",
+          "nullable": true,
+          "type": "boolean"
+         }
+        ],
+        "type": "struct"
+       },
+       "type": "array"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "key_pass_id",
+      "nullable": true,
+      "type": "string"
+     },
+     {
+      "metadata": {},
+      "name": "one_on_one",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "open_goal",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "outcome",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "redirect",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "saved_off_target",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "saved_to_post",
+      "nullable": true,
+      "type": "boolean"
+     },
+     {
+      "metadata": {},
+      "name": "statsbomb_xg",
+      "nullable": true,
+      "type": "double"
+     },
+     {
+      "metadata": {},
+      "name": "technique",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "type",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "substitution",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "outcome",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     },
+     {
+      "metadata": {},
+      "name": "replacement",
+      "nullable": true,
+      "type": {
+       "fields": [
+        {
+         "metadata": {},
+         "name": "id",
+         "nullable": true,
+         "type": "long"
+        },
+        {
+         "metadata": {},
+         "name": "name",
+         "nullable": true,
+         "type": "string"
+        }
+       ],
+       "type": "struct"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "tactics",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "formation",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "lineup",
+      "nullable": true,
+      "type": {
+       "containsNull": true,
+       "elementType": {
+        "fields": [
+         {
+          "metadata": {},
+          "name": "jersey_number",
+          "nullable": true,
+          "type": "long"
+         },
+         {
+          "metadata": {},
+          "name": "player",
+          "nullable": true,
+          "type": {
+           "fields": [
+            {
+             "metadata": {},
+             "name": "id",
+             "nullable": true,
+             "type": "long"
+            },
+            {
+             "metadata": {},
+             "name": "name",
+             "nullable": true,
+             "type": "string"
+            }
+           ],
+           "type": "struct"
+          }
+         },
+         {
+          "metadata": {},
+          "name": "position",
+          "nullable": true,
+          "type": {
+           "fields": [
+            {
+             "metadata": {},
+             "name": "id",
+             "nullable": true,
+             "type": "long"
+            },
+            {
+             "metadata": {},
+             "name": "name",
+             "nullable": true,
+             "type": "string"
+            }
+           ],
+           "type": "struct"
+          }
+         }
+        ],
+        "type": "struct"
+       },
+       "type": "array"
+      }
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "team",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "id",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "name",
+      "nullable": true,
+      "type": "string"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "timestamp",
+   "nullable": true,
+   "type": "string"
+  },
+  {
+   "metadata": {},
+   "name": "type",
+   "nullable": true,
+   "type": {
+    "fields": [
+     {
+      "metadata": {},
+      "name": "id",
+      "nullable": true,
+      "type": "long"
+     },
+     {
+      "metadata": {},
+      "name": "name",
+      "nullable": true,
+      "type": "string"
+     }
+    ],
+    "type": "struct"
+   }
+  },
+  {
+   "metadata": {},
+   "name": "under_pressure",
+   "nullable": true,
+   "type": "boolean"
+  }
+ ],
+ "type": "struct"
+}
