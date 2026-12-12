@@ -98,6 +98,20 @@ def test_insights_are_computed_from_inputs():
     gt = pd.DataFrame({"league": ["L", "L"], "interval_start": [0, 75], "goals": [10, 30]})
     out = gold_data.insights(ts, ha, gt, pd.DataFrame(), pd.DataFrame(), pd.DataFrame())
     text = " ".join(f["title"] + " " + f["body"] for f in out)
-    assert "A (xG-difference rank 2)" in text          # champion A, but B had the better xGD
+    assert "A (xG-difference rank 2)" in text and "0 of 1 champions" in text  # B had the better xGD
     assert "A outscored their xG by +10.0" in text
     assert "most goals in 1 of 1 leagues" in text
+
+
+def test_club_badges_and_flags():
+    import clubs
+    teams = gold_data.read_gold("league_table").team.unique() if gold_data.available() else list(clubs.CLUBS)
+    missing = [t for t in teams if t not in clubs.CLUBS]
+    assert not missing, f"teams without a badge entry: {missing}"
+    assert len({v[0] for v in clubs.CLUBS.values()}) == len(clubs.CLUBS)  # codes are unique
+    assert clubs.slug("Saint-Étienne") == "saint-etienne"
+    assert clubs.crest_uri("Leicester City").startswith("data:image/")
+    assert clubs.initials_badge("Unknown Town FC").startswith("data:image/svg+xml")
+    for lg in ["Premier League", "La Liga", "Serie A", "Ligue 1"]:
+        assert clubs.flag_uri(lg)
+    assert clubs.flag_img("Bundesliga") == ""

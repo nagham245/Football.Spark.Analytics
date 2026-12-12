@@ -236,7 +236,7 @@ A football-broadcast style Streamlit app (deep navy, pitch green, lime accents; 
 | 🧪 **Data Quality** | Must-be-zero checks per league, every cleaning rule per league, normalised league comparison, missing-value heatmap |
 | 💡 **Findings** | Findings computed from the gold tables for the leagues in view, with the charts behind them |
 
-The sidebar league filter applies everywhere. Screenshots: `report/figures/dashboard_*.png`.
+The sidebar league filter applies everywhere. Leagues carry their country flag; clubs carry a round badge with their three-letter code in club colours. Real crests are not bundled (they are club trademarks), but any you add to `dashboard/assets/crests/` are used automatically, read from disk with no web requests (see the README in that folder). Screenshots: `report/figures/dashboard_*.png`.
 
 ![Overview](report/figures/dashboard_overview.png)
 

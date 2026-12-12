@@ -164,13 +164,15 @@ def insights(team_season: pd.DataFrame, home_away: pd.DataFrame, goal_timing: pd
                         body=f"Across {len(team_season)} team-seasons, the balance of chances created and conceded explains "
                              "the table far better than how much of the ball a team has.",
                         source="gold/team_season"))
-        champs = []
+        champs, best_n = [], 0
         order = {n: i for i, n in enumerate(["Premier League", "La Liga", "Serie A", "Ligue 1"])}
         for lg, t in sorted(team_season.groupby("league"), key=lambda kv: order.get(kv[0], 9)):
             c = t.sort_values("position").iloc[0]
             rank = int(t.xg_diff.rank(ascending=False, method="min")[c.name])
             champs.append(f"{lg}: {c.team} (xG-difference rank {rank})")
-        out.append(dict(kicker="Champions", title="Were the champions also the best chance creators?",
+            best_n += int(rank == 1)
+        n_lg = team_season.league.nunique()
+        out.append(dict(kicker="Champions", title=f"{best_n} of {n_lg} champions also had the best xG difference",
                         body="; ".join(champs) + ". A rank above 1 means another team had a better xG difference.",
                         source="gold/team_season"))
         t = team_season.assign(gap=team_season.goals_for - team_season.xg)
