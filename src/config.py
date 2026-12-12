@@ -16,7 +16,7 @@ PROCESSED = DATA / "processed"
 BRONZE = PROCESSED / "bronze"           # lossless Parquet copy of raw JSON
 SILVER = PROCESSED / "silver"           # cleaned, analysis-ready tables
 GOLD = PROCESSED / "gold"               # small summary tables for EDA and the dashboard
-REPORTS = ROOT / "reports"
+REPORTS = Path(os.environ.get("FSA_REPORTS_DIR", ROOT / "reports"))
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
 
 
