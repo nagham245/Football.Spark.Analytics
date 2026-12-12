@@ -567,7 +567,7 @@ Football.Spark.Analytics/
 | Missing values | `src/clean.py` | `missing_values` (392), `MISSING_COLUMNS` (280) | null counts per league | `reports/missing_values_PL_LL_SA_L1.json` |
 | Validation | `src/clean.py` | `score_mismatches` (299), `quality_report` (315) | R9 and all checks per league | `reports/data_quality_PL_LL_SA_L1.md` |
 | Shot features | `src/clean.py` | `build_shots` (160), `_in_cone_expr` (148) | geometry + higher-order functions | `tests/test_clean.py` |
-| Spark SQL | `src/analytics.py` | `league_table` (55), `home_away` (133), `league_comparison` (154) | temp views + SQL | `tests/test_sql.py` |
+| Spark SQL | `src/analytics.py` | `league_table` (55), `home_away` (133), `league_comparison` (154) | temp views + SQL | `tests/test_analytics.py::test_league_table_points_and_rank` |
 | Window functions | `src/analytics.py` | `team_form` (103), `team_match_stats` (76) | cumulative, rolling, rank | `tests/test_analytics.py` |
 | Joins | `src/analytics.py` | `player_season` (187), `shots_map` (249) | multi-table, broadcast | `reports/spark_plans/` |
 | Gold write | `src/analytics.py` | `write_gold` (273), `run` (279) | 11 tables, cache, plan export | `python src/analytics.py --leagues PL LL SA L1` |

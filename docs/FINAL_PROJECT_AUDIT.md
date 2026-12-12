@@ -37,7 +37,7 @@ The historical figures (1,517 matches, about 5.3 M events, LR xG, KMeans) are co
 | Data collection | `scripts/download_statsbomb.py`: parallel download, JSON validation, `.part` then rename, resumable | full 4.3 GB download in the cloud |
 | Bronze | `src/bronze.py`: native Spark JSON read with stored schemas, `input_file_name()` match ids, broadcast join to match keys, schema-drift check, partitioned Parquet | `tests/test_bronze.py`; the run |
 | Cleaning and quality | `src/clean.py`: rules R1–R10, dedupe, clipping, null handling, team-name standardisation, per-league quality report, missing-value table, score check (0 mismatches) | `tests/test_clean.py`; reports reproduced exactly |
-| Spark analytics | `src/analytics.py`: Spark SQL on temp views, window functions, joins, aggregations, 11 gold tables | `tests/test_analytics.py`, `tests/test_sql.py` |
+| Spark analytics | `src/analytics.py`: Spark SQL on temp views, window functions, joins, aggregations, 11 gold tables | `tests/test_analytics.py` (`test_league_table_points_and_rank`, `test_team_form_windows`) |
 | Spark MLlib xG | `src/xg_model.py`: Pipeline, match-hash split, `CrossValidator` with `foldCol`, 3 models + 2 benchmarks, calibration | `tests/test_xg_model.py`; LR metrics identical to 4 decimals in the re-run |
 | Spark MLlib KMeans | `src/player_roles.py`: StandardScaler, KMeans k = 3…8, silhouette | `tests/test_player_roles.py`; identical clusters in the re-run |
 | EDA | `notebooks/02_eda.ipynb` (built by `scripts/build_eda_notebook.py`) | re-executed with 0 errors |

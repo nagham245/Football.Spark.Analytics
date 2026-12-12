@@ -66,7 +66,7 @@ answer a Spark question about their own part.
    gold analytics layer (Spark SQL, joins, windows), and performance.
 2. **Files and folders.** `src/utils.py`, `src/config.py`, `src/bronze.py`, `src/analytics.py`,
    `scripts/run_windows.ps1`, `scripts/setup_env.ps1`, `scripts/benchmarks.py`, `reports/benchmarks.md`,
-   `reports/spark_plans/shots_x_matches_join.txt`, `tests/test_bronze.py`, `tests/test_sql.py`,
+   `reports/spark_plans/shots_x_matches_join.txt`, `tests/test_bronze.py`,
    `tests/test_analytics.py`.
 3. **Functions to understand.** `utils.get_spark`, `utils.load_schema`; `bronze.read_matches`,
    `read_per_match`, `match_id_from_path`, `schema_drift`, `write`, `run`; `analytics.team_match_rows`,
@@ -93,7 +93,7 @@ answer a Spark question about their own part.
      (partitioned Parquet, no driver-side collects of big data); only the master URL would change. We don't
      claim cluster runs."
 9. **Practical tasks.** Explain every setting in `get_spark`; run one stage; read the plan file; change the shuffle
-   partitions through `FSA_SHUFFLE_PARTITIONS`; run `pytest tests/test_sql.py`.
+   partitions through `FSA_SHUFFLE_PARTITIONS`; run `pytest tests/test_analytics.py`.
 10. **Connections.** Produces bronze for Member 1 and gold for Members 3 and 5; Member 4's models use the same
     SparkSession settings.
 
