@@ -109,3 +109,24 @@ def test_match_result_column(spark):
           .withColumn("referee", F.struct(F.lit("R").alias("name"))))
     res = {r.match_id: r.result for r in clean.build_matches(m).collect()}
     assert res == {1: "H", 2: "D"}
+
+
+def test_r10_team_names_standardised_by_id(spark):
+    from pyspark.sql import functions as F
+    import clean
+    matches = spark.createDataFrame(
+        [((147, "Olympique de Marseille"), (140, "Stade Malherbe Caen"))],
+        "home_team struct<home_team_id:int,home_team_name:string>, "
+        "away_team struct<away_team_id:int,away_team_name:string>")
+    events = spark.createDataFrame(
+        [("e1", (147, "Marseille"), (140, "Caen")), ("e2", (147, "Olympique de Marseille"), (147, "Marseille")),
+         ("e3", None, None)],
+        "id string, team struct<id:int,name:string>, possession_team struct<id:int,name:string>")
+    names = clean.canonical_team_names(matches)
+    assert clean.team_name_mismatches(events, names) == 1
+    out = {r.id: (r.t, r.p) for r in clean.standardise_team_names(events, names)
+           .select("id", F.col("team.name").alias("t"), F.col("possession_team.name").alias("p")).collect()}
+    assert out == {"e1": ("Olympique de Marseille", "Stade Malherbe Caen"),
+                   "e2": ("Olympique de Marseille", "Olympique de Marseille"), "e3": (None, None)}
+    lineups = spark.createDataFrame([(140, "Caen")], "team_id int, team_name string")
+    assert clean.standardise_lineup_names(lineups, names).first().team_name == "Stade Malherbe Caen"

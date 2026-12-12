@@ -18,6 +18,9 @@ Phase 2 validation of Premier League 2015/16:
   R7 events without player (system events)-> kept in events, excluded from player tables
   R8 shots without freeze frame           -> kept, features null (penalties)
   R9 match score vs goals in event stream -> must match (own goals included)
+  R10 one team, several names             -> one canonical name per team id (the name in
+                                             the matches file); found in Ligue 1, where
+                                             Marseille and Caen are spelled two ways
 
 Run:  python src/clean.py --leagues PL
 """
@@ -72,6 +75,37 @@ def dedupe_events(bronze_events: DataFrame) -> DataFrame:
     w = Window.partitionBy("id").orderBy("match_id", "index")
     return (bronze_events.withColumn("_rn", F.row_number().over(w))
             .filter("_rn = 1").drop("_rn"))
+
+
+def canonical_team_names(bronze_matches: DataFrame) -> DataFrame:
+    """R10: team_id -> one name, taken from the matches file (home and away sides)."""
+    home = bronze_matches.select(F.col("home_team.home_team_id").alias("team_id"),
+                                 F.col("home_team.home_team_name").alias("canonical"))
+    away = bronze_matches.select(F.col("away_team.away_team_id").alias("team_id"),
+                                 F.col("away_team.away_team_name").alias("canonical"))
+    return home.unionByName(away).groupBy("team_id").agg(F.max("canonical").alias("canonical"))
+
+
+def team_name_mismatches(bronze_events: DataFrame, names: DataFrame) -> int:
+    """Event rows whose team name differs from the canonical name (counted for the report)."""
+    return (bronze_events.select(F.col("team.id").alias("team_id"), F.col("team.name").alias("name"))
+            .join(F.broadcast(names), "team_id").filter(F.col("name") != F.col("canonical")).count())
+
+
+def standardise_team_names(ev: DataFrame, names: DataFrame) -> DataFrame:
+    """R10: rewrite team.name and possession_team.name with the canonical name (broadcast join on id)."""
+    for col in ("team", "possession_team"):
+        n = names.select(F.col("team_id").alias(f"_{col}_id"), F.col("canonical").alias(f"_{col}_name"))
+        ev = (ev.join(F.broadcast(n), F.col(f"{col}.id") == F.col(f"_{col}_id"), "left")
+              .withColumn(col, F.when(F.col(col).isNull(), F.col(col)).otherwise(
+                  F.col(col).withField("name", F.coalesce(F.col(f"_{col}_name"), F.col(f"{col}.name")))))
+              .drop(f"_{col}_id", f"_{col}_name"))
+    return ev
+
+
+def standardise_lineup_names(lineups: DataFrame, names: DataFrame) -> DataFrame:
+    return (lineups.join(F.broadcast(names), "team_id", "left")
+            .withColumn("team_name", F.coalesce("canonical", "team_name")).drop("canonical"))
 
 
 def clean_events(ev: DataFrame) -> DataFrame:
@@ -303,7 +337,10 @@ def run(leagues, bronze: Path = config.BRONZE, silver: Path = config.SILVER,
     b_matches = spark.read.parquet(str(bronze / "matches")).filter(sel)
     b_lineups = spark.read.parquet(str(bronze / "lineups")).filter(sel)
 
-    deduped = dedupe_events(b_events)
+    names = canonical_team_names(b_matches).cache()
+    renamed = team_name_mismatches(b_events, names)
+    deduped = standardise_team_names(dedupe_events(b_events), names)
+    b_lineups = standardise_lineup_names(b_lineups, names)
     tables = {
         "events": clean_events(deduped),
         "shots": build_shots(deduped),
@@ -320,6 +357,9 @@ def run(leagues, bronze: Path = config.BRONZE, silver: Path = config.SILVER,
 
     read = {n: spark.read.parquet(str(silver / n)).filter(sel) for n in ("events", "shots", "passes", "matches")}
     rows = quality_report(b_events, read["events"], read["shots"], read["passes"], read["matches"])
+    rows.insert(next(i for i, r in enumerate(rows) if r["check"] == "R9_score_mismatch_matches"),
+                {"check": "R10_team_name_standardised", "description": "Event rows whose team name was replaced "
+                 "by the canonical name for that team id", "rows": renamed, "action": "rename"})
     path = write_report(rows, leagues, reports)
     logger.info("Quality report: %s", path)
     return rows
