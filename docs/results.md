@@ -1,5 +1,7 @@
 # Results
 
+> **Original baseline (kept for credit and comparison).** This page describes the original project's pipeline on La Liga 2020/21 (35 matches, via statsbombpy). The current project uses StatsBomb 2015/16 for the Premier League, La Liga, Serie A and Ligue 1; see the [README](../README.md) and [report](../report/REPORT.md).
+
 All figures below come from running the pipeline on the full La Liga 2020/21
 open dataset (35 matches, 139,030 events) locally on Java 17.
 

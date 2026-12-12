@@ -30,9 +30,36 @@ Base project: [Senaye2003/soccer-spark-analysis](https://github.com/Senaye2003/s
 | 2026-12-03 | `scripts/run_windows.ps1` | Judge each stage by its exit code; no longer stop on Java warnings written to stderr | Windows PowerShell 5.1 turned a harmless Java warning into a fatal error, so stage 1 never ran | _setup (AI-assisted), reviewed by …_ |
 | 2026-12-03 | `scripts/make_ca_bundle.py` (new), `scripts/setup_env.ps1`, `.gitignore`, `README.md` | CA bundle = certifi + Windows-trusted roots; `setup_env.ps1` sets `REQUESTS_CA_BUNDLE` when it exists; `.certs/` ignored; troubleshooting rows | Avast HTTPS scanning made statsbombpy fail with CERTIFICATE_VERIFY_FAILED; this keeps certificate checks ON | _setup (AI-assisted), reviewed by …_ |
 | 2026-12-03 | `docs/BASELINE_RUN.md` (new) | Day 1 run of the original pipeline: 139,030 events and Messi +7.13 reproduce exactly; model AUC 0.764 vs published 0.80; team checklist | "Before" numbers for the report; shows why a random shot split is not reproducible | _…_ |
-| | | | | |
+| 2026-12-12 | `scripts/download_statsbomb.py`, `.gitignore` | Default is now Premier League 2015/16 only; `--leagues PL LL SA L1` adds La Liga, Serie A, Ligue 1 2015/16; La Liga 2020/21 removed from defaults; processed data ignored | Dataset decision (Phase 2): StatsBomb 2015/16, four comparable full seasons, PL first | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `src/config.py`, `src/utils.py`, `src/schemas/*.json` (new) | Central paths/leagues config with env overrides; `get_spark()` with laptop settings; stored Spark schemas for events, lineups, matches | Reproducible, schema-explicit Spark reads; Windows-friendly configuration | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `src/bronze.py` (new) | Native Spark JSON ingestion (multiLine, explicit schema, `input_file_name`, broadcast join), partitioned Parquet, schema-drift check | Replaces the statsbombpy → pandas → Spark route of `src/ingestion.py`, which loaded everything on the driver (requirement: meaningful Spark use) | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `src/clean.py` (new) | Silver tables (events, shots, passes, matches, player minutes), cleaning rules R1–R9, freeze-frame shot features, data-quality report | Preprocessing requirement; every rule counted, nothing assumed | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `src/analytics.py` (new) | Gold tables with Spark SQL and window functions: league table, team match stats, form, home/away, league comparison, player season, goal timing, shot zones, shot map, pass network; saved broadcast-join plan | Spark analysis requirement (aggregation, joins, SQL) | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `src/xg_model.py` (new) | MLlib xG model: LR vs RF vs GBT, CrossValidator with match-based folds, StatsBomb xG only as benchmark, calibration and metrics report | ML requirement with proper evaluation; fixes the original random shot split and xG leakage | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `dashboard/` (new), `.streamlit/config.toml` | Streamlit dashboard (7 pages) reading gold tables; StatsBomb attribution; telemetry off | Dashboard requirement | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `notebooks/02_eda.ipynb`, `scripts/build_eda_notebook.py` (new) | EDA notebook, aggregations in Spark, figures saved to `reports/figures` | EDA requirement | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `requirements.txt`, `requirements-lock.txt` | pyspark 4.0.5, pandas < 3 (PySpark 4.0 does not support pandas 3), Jupyter added; lock compiled for Windows / Python 3.13 with the tested versions | The previous lock pinned pandas 3.1.2, which PySpark 4.0 does not support | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `scripts/setup_env.ps1`, `scripts/run_windows.ps1`, `run.sh`, `Makefile` | D: paths (JDK 17, Hadoop 3.4.1 helpers, `D:\spark-temp`), new stage order with `-Leagues`, `-SkipDownload`, `-Quick`; original pipeline kept as `make baseline` | Run instructions for the target Windows machine | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `.github/workflows/tests.yml` | CI on Python 3.13, also on `claude/**` branches | Match the local Python version | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `src/player_roles.py` (new) | MLlib KMeans player roles, k by silhouette, data-driven labels | Question 5 of the project; second ML technique | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `src/clean.py` (R10) | One canonical team name per team id | Found when adding Ligue 1: Marseille and Caen spelled two ways broke the score check (14 matches); now 0 | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `data/README.md` (new), `data/external.txt` (removed) | Dataset description, StatsBomb attribution and terms, medallion layers | Dataset deliverable with attribution | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `tests/test_bronze.py`, `test_clean.py`, `test_analytics.py`, `test_xg_model.py`, `test_player_roles.py`, `test_dashboard.py` (new) | Unit tests for every new stage; original tests kept | Proof that each stage works | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `README.md`, `report/REPORT.md`, `presentation/`, `docs/*.md` | README rewritten for the new pipeline and Windows D: setup; report filled from our outputs; new slides and demo script; original docs marked as baseline | Report, presentation and README deliverables | _AI-assisted (Claude), to be reviewed by …_ |
+| 2026-12-12 | `reports/` (new, generated) | Data-quality reports, model metrics, figures and Spark plans from our run | Evidence for every number in the report | _AI-assisted (Claude), to be reviewed by …_ |
 
 ## Environment changes outside the repo (not committed)
+
+Target machine from 2026-12-12 (the earlier rows below describe a teammate's setup):
+
+| Date | What | Why |
+|---|---|---|
+| 2026-12 (setup phase) | Temurin JDK 17.0.21.1+2 (ZIP, SHA-256 and GPG verified) in `D:\Tools\Java` | PySpark 4.0 needs Java 17 |
+| 2026-12 (setup phase) | Python 3.13.17 (per user) and `D:\Football.Spark.Analytics\.venv` | Project runtime |
+| 2026-12 (setup phase) | `winutils.exe` + `hadoop.dll` built from the verified Apache Hadoop 3.4.1 source release into `D:\Tools\hadoop-3.4.1\bin` (SHA-256 in `SHA256SUMS.txt`) | Parquet writes on Windows, no third-party binaries |
+
+Earlier setup:
+
 | Date | What | Why |
 |---|---|---|
 | 2026-12-02 | `.venv` with Python 3.11 + PySpark 4.0.x (Java 21 already installed) | PySpark 4 supports Java 17/21 |

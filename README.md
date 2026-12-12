@@ -2,16 +2,16 @@
 
 # ⚽ Football Spark Analytics
 
-**Large-scale football event analytics with PySpark: from raw StatsBomb JSON to Spark SQL insights, an MLlib expected-goals model and an interactive Streamlit dashboard.**
+**Large-scale football event analytics with PySpark: from 4.3 GB of raw StatsBomb JSON to Spark SQL insights, two Spark MLlib models (expected goals and player roles) and an interactive Streamlit dashboard.**
 
-[![Tests](https://github.com/aaaah969/football-spark-analytics/actions/workflows/tests.yml/badge.svg)](https://github.com/aaaah969/football-spark-analytics/actions/workflows/tests.yml)
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
-![PySpark](https://img.shields.io/badge/PySpark-4.0-E25A1C?logo=apachespark&logoColor=white)
-![Java](https://img.shields.io/badge/Java-17%20%7C%2021-007396?logo=openjdk&logoColor=white)
+[![Tests](https://github.com/nagham245/Football.Spark.Analytics/actions/workflows/tests.yml/badge.svg)](https://github.com/nagham245/Football.Spark.Analytics/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![PySpark](https://img.shields.io/badge/PySpark-4.0.5-E25A1C?logo=apachespark&logoColor=white)
+![Java](https://img.shields.io/badge/Java-17-007396?logo=openjdk&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-*Big Data course project · runs entirely on a laptop in Spark local mode · free tools only*
+*Big Data course project · runs on a Windows laptop in Spark local mode · free tools only*
 
 </div>
 
@@ -19,98 +19,142 @@
 
 ## 📌 Overview
 
-Every football match produces thousands of events: passes, shots, pressures and carries, each with pitch coordinates. This project processes the **complete Premier League 2015/16 season** (380 matches) from [StatsBomb Open Data](https://github.com/statsbomb/open-data). The data is hundreds of nested JSON files plus match and line-up tables, so it is a natural fit for Apache Spark.
+Every football match produces about 3,500 recorded events: passes, shots, pressures and carries, each with pitch coordinates, and for every shot a "freeze frame" of where the other players stood. This project processes **the complete 2015/16 season of four European leagues** from [StatsBomb Open Data](https://github.com/statsbomb/open-data):
+
+| League | Matches | Events |
+|---|---:|---:|
+| Premier League | 380 | 1,313,773 |
+| La Liga | 380 | 1,295,354 |
+| Serie A | 380 | 1,353,739 |
+| Ligue 1 | 377 (3 not published) | 1,358,593 |
+| **Total** | **1,517** | **5,321,459** |
+
+That is 3,038 nested JSON files (≈4.3 GB), a natural fit for Apache Spark.
 
 **Questions we answer**
 
-1. How big is home advantage, measured in goals *and* in expected goals (xG)?
-2. Which teams and players over- or under-perform their chance quality?
-3. How does team form evolve across the season (rolling windows)?
-4. Can we build our **own leakage-free xG model** with Spark MLlib, and how well calibrated is it?
+1. How big is home advantage, in goals *and* in expected goals (xG), and does it differ between leagues?
+2. Which teams and players over- or under-perform the quality of their chances?
+3. How does team form evolve through the season (rolling windows)?
+4. Can we build our **own leakage-free xG model** with Spark MLlib, and how close does it get to StatsBomb's commercial model?
 5. Which playing roles emerge when we cluster players by their per-90 actions?
-
-> 🚧 **Status: in development (10-day sprint, started 2 Dec 2026).** The table below shows what is already done and what is planned. Results are added as they are produced.
 
 ## ✨ Features
 
-| | Feature | Status |
+| | Feature | Where |
 |---|---|---|
-| 🗂️ | Native Spark ingestion of nested StatsBomb JSON (`multiLine`, `input_file_name`) | ⬜ planned |
-| 🧹 | Cleaning module with before/after data-quality report | ⬜ planned |
-| 🔗 | Spark SQL: league table, home advantage, rolling form (window functions), 3-table joins | ⬜ planned |
-| 🎯 | MLlib xG model: Logistic Regression vs Random Forest vs GBT, `CrossValidator`, calibration | ⬜ planned |
-| 🧩 | KMeans player-role clustering (silhouette) | ⬜ planned |
-| 📊 | Streamlit dashboard: KPIs, filters, shot maps, model results | ⬜ planned |
-| ⚙️ | Windows setup + run scripts (`scripts/`) | ✅ done |
-| 🧪 | Unit tests on tiny in-memory DataFrames + CI on every push | ✅ done (original tests + CI) |
+| 🗂️ | Native Spark ingestion of nested JSON with explicit, stored schemas, `input_file_name()` for match ids, broadcast join to match keys, schema-drift check | `src/bronze.py` |
+| 🧹 | Ten documented cleaning rules, each counted in a data-quality report | `src/clean.py`, `reports/data_quality_*.md` |
+| 🎯 | Freeze-frame shot features with Spark higher-order array functions (`filter`, `transform`, `try_element_at`) | `src/clean.py` |
+| 🔗 | Spark SQL and DataFrame analytics: league tables (`RANK`), rolling form (window frames), home/away, joins of events × matches × lineups | `src/analytics.py` |
+| 🤖 | MLlib xG model: Logistic Regression vs Random Forest vs GBT, `CrossValidator` with **match-based folds**, calibration | `src/xg_model.py` |
+| 🧩 | MLlib KMeans player roles, k chosen by silhouette | `src/player_roles.py` |
+| 📓 | EDA notebook; aggregation in Spark, only small results to pandas | `notebooks/02_eda.ipynb` |
+| 📊 | Streamlit dashboard: KPIs, filters, shot maps, xG timelines, pass networks, model evaluation | `dashboard/app.py` |
+| 🧪 | Unit tests for every stage on tiny synthetic data, CI on every push | `tests/` |
 
 ## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
-    A[StatsBomb Open Data<br/>events · matches · lineups<br/>JSON] --> B[Ingestion<br/>spark.read.json]
-    B --> C[(Bronze/Silver<br/>Parquet, partitioned)]
-    C --> D[Cleaning &<br/>quality report]
-    D --> E[Spark SQL<br/>joins · windows]
-    E --> F[(Gold tables)]
-    D --> G[MLlib<br/>xG model · KMeans]
-    G --> F
-    F --> H[Streamlit<br/>dashboard]
+    A[StatsBomb Open Data<br/>3,038 JSON files · 4.3 GB] -->|download_statsbomb.py| R[(data/raw<br/>never modified)]
+    R -->|bronze.py<br/>explicit schemas| B[(bronze<br/>Parquet, partitioned)]
+    B -->|clean.py<br/>rules R1–R10| S[(silver<br/>events · shots · passes<br/>matches · player minutes)]
+    S -->|analytics.py<br/>Spark SQL · windows · joins| G[(gold<br/>small tables)]
+    S -->|xg_model.py<br/>MLlib + CrossValidator| G
+    G -->|player_roles.py<br/>MLlib KMeans| G
+    G --> D[Streamlit dashboard]
+    S --> N[EDA notebook]
+    G --> N
 ```
 
-Spark does the heavy work offline and writes small **gold** tables. The dashboard only reads those tables, so it stays fast and can be deployed for free.
+Spark does all heavy work and writes small **gold** tables (≈4 MB for four leagues). The dashboard and notebook read those, so they stay fast.
 
 ## 📁 Repository structure
 
 ```
-football-spark-analytics/
-├── src/                    # Spark jobs
-│   ├── ingestion.py        # load + persist events and matches
-│   ├── transformations.py  # analytical queries (DataFrame API)
-│   ├── ml_pipeline.py      # MLlib model
-│   └── streaming.py        # Structured Streaming demo
-├── tests/                  # pytest unit tests (local[1] Spark)
+Football.Spark.Analytics/
+├── src/
+│   ├── config.py          # paths, leagues, pitch constants (env overrides FSA_*)
+│   ├── utils.py           # get_spark(): laptop-sized Spark session; schema loader
+│   ├── schemas/           # stored Spark schemas for events, lineups, matches
+│   ├── bronze.py          # stage 1: raw JSON -> bronze Parquet
+│   ├── clean.py           # stage 2: bronze -> silver + data-quality report
+│   ├── analytics.py       # stage 3: silver -> gold (Spark SQL)
+│   ├── xg_model.py        # stage 4: MLlib expected-goals model
+│   ├── player_roles.py    # stage 5: MLlib KMeans player roles
+│   └── ingestion.py, transformations.py, streaming.py, ml_pipeline.py
+│                          #   original authors' pipeline (La Liga 2020/21), kept as baseline
+├── dashboard/             # Streamlit app (app.py), gold-table loaders, pitch drawing
+├── notebooks/02_eda.ipynb # exploratory analysis (executed, with outputs)
+├── reports/               # generated: data quality, model metrics, figures, Spark plans
+├── report/REPORT.md       # course report
+├── presentation/          # slides (.pptx) and demo script
 ├── scripts/
-│   ├── setup_env.ps1       # Windows: Java, venv Python, memory, winutils
-│   └── run_windows.ps1     # Windows: run the full pipeline
-├── docs/
-│   ├── PROJECT_PLAN.md     # team plan, 10-day schedule, viva prep
-│   ├── ORIGINAL_README.md  # README of the project we built on
-│   └── ...                 # methodology, results, limitations, slides
-├── report/REPORT.md        # course report (in progress)
-├── WHAT_WE_CHANGED.md      # every change we made vs the original
-└── requirements.txt
+│   ├── download_statsbomb.py
+│   ├── setup_env.ps1      # Windows: Java, Hadoop helpers, venv Python, temp dir, memory
+│   └── run_windows.ps1    # Windows: run the whole pipeline
+├── tests/                 # pytest, Spark local[1]
+├── data/README.md         # dataset, attribution, layers
+├── WHAT_WE_CHANGED.md     # every change vs the original project
+└── requirements.txt, requirements-lock.txt
 ```
 
-## 🚀 Quick start
+## 🚀 Run it on Windows (VS Code, PowerShell)
 
-### Prerequisites
-- **Python 3.11**
-- **Java 17 or 21**: PySpark 4 does not run on Java 22+
-- **Windows only:** `winutils.exe` + `hadoop.dll` in `C:\hadoop\bin`, needed by Spark to write files
+These steps match the machine this was built for: project in `D:\Football.Spark.Analytics`, JDK 17 in `D:\Tools\Java\jdk-17.0.21.1+2`, Hadoop helpers in `D:\Tools\hadoop-3.4.1\bin`, Spark temp in `D:\spark-temp`. Different folders? Set `$env:FSA_JAVA_HOME` / `$env:FSA_HADOOP_HOME` before step 3.
 
-### Windows (PowerShell)
+**Prerequisites:** Python 3.13 (64-bit), Temurin JDK 17, `winutils.exe` + `hadoop.dll` (Hadoop 3.4.x) and Git. About 6 GB free disk for all four leagues (1.5 GB for the Premier League only).
+
 ```powershell
-git clone https://github.com/aaaah969/football-spark-analytics.git
-cd football-spark-analytics
-py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt   # exact tested versions
-. .\scripts\setup_env.ps1          # sets JAVA_HOME, PYSPARK_PYTHON, memory, HADOOP_HOME
+# 1. Get the code (first time only)
+cd D:\Football.Spark.Analytics
+git pull                                   # or: git clone https://github.com/nagham245/Football.Spark.Analytics.git
+git checkout claude/project-thread-x2qooa
+
+# 2. Install the exact tested packages into the project venv (first time only)
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+
+# 3. Set up Spark for this terminal (every new terminal)
+. .\scripts\setup_env.ps1
+
+# 4. Run the unit tests (about 2 minutes)
 .\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe scripts\download_statsbomb.py   # ~1.2 GB raw JSON into data\raw (resumable)
-.\scripts\run_windows.ps1          # full pipeline
+
+# 5. Run the whole pipeline: download -> bronze -> clean -> analytics -> xG model -> player roles
+.\scripts\run_windows.ps1                          # Premier League only (~1.1 GB download)
+.\scripts\run_windows.ps1 -Leagues PL,LL,SA,L1     # all four leagues (~4.3 GB download)
+
+# 6. Open the dashboard (http://localhost:8501)
+.\.venv\Scripts\python.exe -m streamlit run dashboard\app.py
+
+# 7. Re-run the EDA notebook (optional; or open it in VS Code and "Run All")
+.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute --inplace notebooks\02_eda.ipynb
 ```
+
+If PowerShell refuses to run scripts, allow them for this terminal only: `Set-ExecutionPolicy -Scope Process Bypass`.
+
+Each stage can also run alone, e.g. `.\.venv\Scripts\python.exe src\clean.py --leagues PL LL SA L1`. Every script has `--help`. `run_windows.ps1 -SkipDownload` reuses data already in `data\raw`, and `-Quick` uses a one-point xG grid for a fast smoke run.
+
+### Stage timings (4 cores, 16 GB RAM, all four leagues)
+
+| Stage | Output | Time |
+|---|---|---:|
+| download | 3,038 JSON files, 4.3 GB | ≈1–10 min (network) |
+| bronze | 5.3 M events → 590 MB Parquet | 84 s |
+| clean | silver tables + quality report | 46 s |
+| analytics | 11 gold tables | 30 s |
+| xg_model | 3 models × 3-fold CV grid, 37.5 k shots | 283 s |
+| player_roles | KMeans k=3..8 | ≈25 s |
 
 ### macOS / Linux
+
 ```bash
-git clone https://github.com/aaaah969/football-spark-analytics.git
-cd football-spark-analytics
-python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-lock.txt
-export PYSPARK_SUBMIT_ARGS="--driver-memory 4g --conf spark.sql.shuffle.partitions=8 pyspark-shell"
+python3.13 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt          # needs Java 17 on PATH / JAVA_HOME
 pytest -q
-python scripts/download_statsbomb.py
-bash run.sh
+./run.sh PL LL SA L1                      # or: make run LEAGUES="PL LL SA L1"
+streamlit run dashboard/app.py
 ```
 
 <details>
@@ -118,32 +162,54 @@ bash run.sh
 
 | Symptom | Fix |
 |---|---|
-| `JAVA_HOME is not set` / `Java gateway process exited` | Install JDK 17/21, set `JAVA_HOME`, open a new terminal |
-| `getSubject is not supported` | You are on Java 22+; use Java 17 or 21 |
-| `HADOOP_HOME and hadoop.home.dir are unset` | Add winutils to `C:\hadoop\bin` (Windows) |
-| `Python worker failed to connect back` | Dot-source `scripts/setup_env.ps1` so Spark uses the venv Python |
-| `OutOfMemoryError: Java heap space` | Raise `--driver-memory` in `setup_env.ps1` (e.g. `6g` on 16 GB RAM) |
-| pip `CERTIFICATE_VERIFY_FAILED` | `pip install --use-feature=truststore -r requirements.txt` |
-| statsbombpy / requests `CERTIFICATE_VERIFY_FAILED` (antivirus HTTPS scanning, e.g. Avast) | `.\.venv\Scripts\python.exe scripts\make_ca_bundle.py`, then re-run `. .\scripts\setup_env.ps1` |
-| `run_windows.ps1` stops on a Java `WARNING` line | Fixed: stages are judged by exit code only. Pull the latest version |
+| `JAVA_HOME is not set` / `Java gateway process exited` | Dot-source `.\scripts\setup_env.ps1` in this terminal; check the JDK path it prints |
+| `getSubject is not supported` | Java 22+ is being used; PySpark 4.0 needs Java 17 or 21 |
+| `HADOOP_HOME and hadoop.home.dir are unset` or Parquet write fails | `winutils.exe` must be in `%HADOOP_HOME%\bin`; `setup_env.ps1` warns if it is missing |
+| `Python worker failed to connect back` | `setup_env.ps1` sets `PYSPARK_PYTHON` to the venv Python; open a new terminal and dot-source it again |
+| `OutOfMemoryError: Java heap space` | `$env:FSA_DRIVER_MEMORY = "6g"` before `setup_env.ps1` (16 GB RAM machine) |
+| `No gold tables found` in the dashboard | Run the pipeline (step 5) first |
+| pip or download `CERTIFICATE_VERIFY_FAILED` (antivirus HTTPS scanning) | `.\.venv\Scripts\python.exe scripts\make_ca_bundle.py`, then dot-source `setup_env.ps1` again |
+| `run_windows.ps1` stops on a Java warning | It judges stages by exit code only; make sure you have the latest version |
 
 </details>
 
-## 📊 Data
+## 🧠 How Spark is used (not just imported)
 
-| | |
-|---|---|
-| Source | [StatsBomb Open Data](https://github.com/statsbomb/open-data) |
-| Scope | Premier League 2015/16: 380 matches (competition 2, season 27) |
-| Tables | events (one JSON file per match), matches, lineups |
-| Size | ≈1.2 GB raw JSON, ≈1.5 M events (estimate; exact figures go in the report) |
-| Terms | StatsBomb open-data user agreement; attribution to StatsBomb is required |
+- **Reading:** `spark.read.json(multiLine=True)` over all 3,038 files with stored schemas (no inference pass), `input_file_name()` + regex for the match id, broadcast join to the match keys.
+- **Storage:** Parquet partitioned by `competition_id/season_id`, dynamic partition overwrite; raw JSON untouched.
+- **Cleaning at scale:** column expressions and higher-order functions on nested arrays (shot freeze frames: opponents in the shooting cone via a point-in-triangle lambda, goalkeeper position via `filter` + `try_element_at`).
+- **Analytics:** Spark SQL on temp views (`RANK() OVER`, cumulative and 5-match rolling windows), multi-table joins and window-based shares (possession); `DataFrame.stat.corr` in the notebook; the physical plan proving a `BroadcastHashJoin` is saved in `reports/spark_plans/`.
+- **Machine learning:** MLlib `Pipeline` (StringIndexer → OneHotEncoder → Imputer → VectorAssembler → [StandardScaler] → classifier), `CrossValidator` with `foldCol` so no match is split across folds; `ClusteringEvaluator` for KMeans.
+- **Driver safety:** only aggregated gold tables (hundreds to thousands of rows) are ever converted to pandas.
 
-Raw data is **not committed**. It is downloaded by a script (see `docs/PROJECT_PLAN.md`, item A-M1).
+## 📈 Results (from our own run)
 
-## 📈 Results
+All numbers come from the generated reports; see [`report/REPORT.md`](report/REPORT.md) for the full write-up.
 
-_To be added during the sprint:_ league table check, home-advantage numbers, xG model comparison (ROC-AUC, log loss, Brier, calibration) and dashboard screenshots. The original project's results on La Liga 2020/21 are in [`docs/results.md`](docs/results.md).
+- **Data quality:** 5,321,459 events, 0 duplicate ids, 15 off-pitch locations clipped, 5 negative durations nulled, 33,947 event rows with an inconsistent team name standardised. After cleaning, event-stream goals match every final score (**0 mismatches** in 1,517 matches). League tables match the official 2015/16 tables (Leicester 81, Barcelona 91, Juventus 91; PSG 93 from 37 published matches).
+- **Home advantage** in all four leagues: home teams win 41.3% (Premier League) to 48.2% (La Liga) of matches against 27.6–30.5% for away teams, and also create more xG (La Liga 1.47 vs 1.11 per match).
+- **What wins points:** across all 80 team-seasons, points correlate more with xG difference (r = 0.89) than with possession (r = 0.64).
+- **Shot quality:** conversion falls from 42% at 3–6 yards to 3.5% at 39–42 yards; with no opponent between shooter and goal 44% of shots go in, with three or more only 4.5%.
+- **xG model** (37,488 non-penalty shots; test = 7,508 shots from 302 held-out matches):
+
+  | Model | ROC-AUC | Log loss | Brier |
+  |---|---:|---:|---:|
+  | Logistic regression (best by log loss) | 0.800 | 0.2564 | 0.0726 |
+  | Gradient-boosted trees | 0.801 | 0.2571 | 0.0725 |
+  | Random forest | 0.790 | 0.2658 | 0.0747 |
+  | Constant baseline | 0.500 | 0.3169 | 0.0870 |
+  | StatsBomb xG (benchmark, not a feature) | 0.811 | 0.2503 | 0.0706 |
+
+  More data helps: trained on the Premier League alone the best model reached AUC 0.782 / log loss 0.281.
+- **Player roles:** KMeans on 1,251 outfield players (900+ minutes) picks k = 3 by silhouette (0.407): defenders (clearances, interceptions), ball-winning/carrying midfielders and full-backs, and finishers (xG, shots, dribbles). On the Premier League alone k = 4 also separates the creators.
+
+## 📊 Dashboard
+
+`dashboard/app.py` has seven pages, each with StatsBomb attribution: **Overview** (title, description, KPIs, league comparison, goal timing, home advantage) · **Leagues & teams** (final table, goals vs xG, possession vs points, season progression, pass network) · **Players** (filters by minutes, team and position, rankings, player roles, shot maps) · **Matches** (score, xG, shots, possession, shot map, cumulative xG timeline) · **xG model** (metrics, calibration, feature importance) · **Data quality** · **Findings** (sentences generated from the data at run time). The sidebar league filter applies everywhere.
+
+## 🧪 Tests
+
+`python -m pytest -q` runs unit tests for every stage on tiny synthetic data (no download needed), plus page-render tests for the dashboard when gold tables exist. CI (GitHub Actions, Python 3.13 + Java 17) runs them on every push.
 
 ## 👥 Team
 
@@ -156,14 +222,11 @@ _To be added during the sprint:_ league table check, home-advantage numbers, xG 
 | _Name_ | Dashboard |
 | _Name_ | Report, QA & presentation |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how we work.
-
 ## 🙏 Credits
 
-This project builds on **[soccer-spark-analysis](https://github.com/Senaye2003/soccer-spark-analysis)** by Senaye2003 (© 2025 ITCS6190-Fall2025, MIT License). We kept its modular structure, query style and tests. Every change we made is listed in [**WHAT_WE_CHANGED.md**](WHAT_WE_CHANGED.md), and the original README is preserved in [`docs/ORIGINAL_README.md`](docs/ORIGINAL_README.md).
-
-Data © [StatsBomb](https://statsbomb.com/), provided free under the StatsBomb Open Data terms.
+- **Data:** © [StatsBomb](https://statsbomb.com/), free under the [StatsBomb Open Data terms](https://github.com/statsbomb/open-data). Details in [`data/README.md`](data/README.md).
+- **Code base:** builds on **[soccer-spark-analysis](https://github.com/Senaye2003/soccer-spark-analysis)** by Senaye2003 (© 2025 ITCS6190-Fall2025, MIT License), via the team copy aaaah969/football-spark-analytics. The original modules are kept in `src/` as a baseline, the original README is in [`docs/ORIGINAL_README.md`](docs/ORIGINAL_README.md), and every change is listed in [**WHAT_WE_CHANGED.md**](WHAT_WE_CHANGED.md).
 
 ## 📄 License
 
-Released under the [MIT License](LICENSE). The original copyright notice is retained as the license requires.
+[MIT](LICENSE). The original copyright notice is retained as the license requires.

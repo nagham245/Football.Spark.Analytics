@@ -1,5 +1,7 @@
 # Baseline run: the original pipeline on our laptop (Day 1)
 
+> **Original baseline (kept for credit and comparison).** This page describes the original project's pipeline on La Liga 2020/21 (35 matches, via statsbombpy). The current project uses StatsBomb 2015/16 for the Premier League, La Liga, Serie A and Ligue 1; see the [README](../README.md) and [report](../report/REPORT.md).
+
 **Goal:** prove the original project runs unchanged before we change anything. These numbers are the "before" column for the report.
 
 | | |

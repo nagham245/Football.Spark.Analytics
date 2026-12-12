@@ -1,5 +1,7 @@
 # Methodology
 
+> **Original baseline (kept for credit and comparison).** This page describes the original project's pipeline on La Liga 2020/21 (35 matches, via statsbombpy). The current project uses StatsBomb 2015/16 for the Premier League, La Liga, Serie A and Ligue 1; see the [README](../README.md) and [report](../report/REPORT.md).
+
 The pipeline is four stages, each a standalone script in `src/`, chained
 together by `run.sh`. It integrates all required Spark components: Structured
 APIs (DataFrames), Spark SQL-style analysis, Structured Streaming, and MLlib.
