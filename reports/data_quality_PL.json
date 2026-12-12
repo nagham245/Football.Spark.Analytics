@@ -3,114 +3,189 @@
   "check": "events_raw_rows",
   "description": "Events in bronze",
   "rows": 1313773,
-  "action": null
+  "action": null,
+  "by_league": {
+   "Premier League": 1313773
+  }
  },
  {
   "check": "R1_duplicate_event_id",
   "description": "Duplicate event ids dropped",
   "rows": 0,
-  "action": "drop duplicates"
+  "action": "drop duplicates",
+  "by_league": {
+   "Premier League": 0
+  }
+ },
+ {
+  "check": "duplicate_match_id",
+  "description": "Duplicate match ids in the matches file",
+  "rows": 0,
+  "action": "must be 0",
+  "by_league": {
+   "Premier League": 0
+  }
+ },
+ {
+  "check": "duplicate_lineup",
+  "description": "Duplicate team lineups (same match and team)",
+  "rows": 0,
+  "action": "must be 0",
+  "by_league": {
+   "Premier League": 0
+  }
  },
  {
   "check": "R2_location_clipped",
   "description": "Locations outside the 120x80 pitch, clipped",
   "rows": 3,
-  "action": "clip + flag"
+  "action": "clip + flag",
+  "by_league": {
+   "Premier League": 3
+  }
  },
  {
   "check": "R3_negative_duration",
   "description": "Negative durations set to null",
   "rows": 2,
-  "action": "null + flag"
+  "action": "null + flag",
+  "by_league": {
+   "Premier League": 2
+  }
  },
  {
   "check": "null_location",
   "description": "Events without location (non-spatial types)",
-  "rows": 0,
-  "action": "keep"
+  "rows": 8077,
+  "action": "keep",
+  "by_league": {
+   "Premier League": 8077
+  }
  },
  {
   "check": "null_duration",
   "description": "Events without duration (instant events, after R3)",
   "rows": 340316,
-  "action": "keep"
+  "action": "keep",
+  "by_league": {
+   "Premier League": 340316
+  }
  },
  {
   "check": "R4_pass_outcome_null_to_complete",
   "description": "Passes with null outcome recoded to Complete",
   "rows": 282379,
-  "action": "recode"
+  "action": "recode",
+  "by_league": {
+   "Premier League": 282379
+  }
  },
  {
   "check": "R5_pass_outcome_unknown",
   "description": "Passes with outcome Unknown (excluded from completion %)",
   "rows": 1961,
-  "action": "exclude from rate"
+  "action": "exclude from rate",
+  "by_league": {
+   "Premier League": 1961
+  }
  },
  {
   "check": "R6_under_pressure_true",
   "description": "Events flagged under pressure (null recoded to false)",
   "rows": 279690,
-  "action": "recode"
+  "action": "recode",
+  "by_league": {
+   "Premier League": 279690
+  }
  },
  {
   "check": "R7_system_events",
   "description": "Events without a player (system events)",
   "rows": 4737,
-  "action": "exclude from player stats"
+  "action": "exclude from player stats",
+  "by_league": {
+   "Premier League": 4737
+  }
  },
  {
   "check": "R8_shots_without_freeze_frame",
   "description": "Shots without freeze frame",
   "rows": 73,
-  "action": "features null"
+  "action": "features null",
+  "by_league": {
+   "Premier League": 73
+  }
  },
  {
   "check": "R8b_of_which_penalties",
   "description": "...of which penalties",
   "rows": 73,
-  "action": "info"
+  "action": "info",
+  "by_league": {
+   "Premier League": 73
+  }
  },
  {
   "check": "R10_team_name_standardised",
   "description": "Event rows whose team name was replaced by the canonical name for that team id",
   "rows": 0,
-  "action": "rename"
+  "action": "rename",
+  "by_league": {
+   "Premier League": 0
+  }
  },
  {
   "check": "R9_score_mismatch_matches",
   "description": "Matches whose event goals differ from the final score",
   "rows": 0,
-  "action": "must be 0"
+  "action": "must be 0",
+  "by_league": {
+   "Premier League": 0
+  }
  },
  {
   "check": "matches_rows",
   "description": "Matches",
   "rows": 380,
-  "action": null
+  "action": null,
+  "by_league": {
+   "Premier League": 380
+  }
  },
  {
   "check": "matches_without_events",
   "description": "Matches without events",
   "rows": 0,
-  "action": "must be 0"
+  "action": "must be 0",
+  "by_league": {
+   "Premier League": 0
+  }
  },
  {
   "check": "events_silver_rows",
   "description": "Events in silver",
   "rows": 1313773,
-  "action": null
+  "action": null,
+  "by_league": {
+   "Premier League": 1313773
+  }
  },
  {
   "check": "shots_rows",
   "description": "Shots",
   "rows": 9908,
-  "action": null
+  "action": null,
+  "by_league": {
+   "Premier League": 9908
+  }
  },
  {
   "check": "passes_rows",
   "description": "Passes",
   "rows": 368619,
-  "action": null
+  "action": null,
+  "by_league": {
+   "Premier League": 368619
+  }
  }
 ]
