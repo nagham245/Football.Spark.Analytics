@@ -90,8 +90,8 @@
  {
   "scene": "match",
   "action": "matchPick",
-  "en": "The Match Center replays any match: the expected goals race, the shot map, and the pass network.",
-  "ar": "صفحة Match Center تعيد عرض أي مباراة: سباق الأهداف المتوقعة، وخريطة التسديدات، وشبكة التمريرات."
+  "en": "The Match Center replays any match: the score, the match stats, the shot map, and the expected goals race.",
+  "ar": "صفحة Match Center تعيد عرض أي مباراة: النتيجة، وإحصائيات المباراة، وخريطة التسديدات، وسباق الأهداف المتوقعة (xG race)."
  },
  {
   "scene": "model",

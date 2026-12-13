@@ -90,7 +90,7 @@ The times match `Football_Spark_Demo.mp4`. When you record your own version, fol
 
 | Time | Say this (narration) |
 |---|---|
-| 5:31 | Match Center: relive any of the 1,517 matches: score, xG race, shot map and pass network. |
+| 5:31 | Match Center: relive any of the 1,517 matches: score, xG race, shot map and pass network. (Correction: the pass network is on Leagues & Teams, not Match Center; say "score, match stats, shot map and xG race".) |
 | 5:46 | Filter by team: Leicester City. |
 | 5:57 | Choose a match from the list. Everything below is recalculated for that match. |
 | 6:07 | xG race: cumulative expected goals minute by minute, with goals marked. |
@@ -157,7 +157,7 @@ The times match `Football_Spark_Demo.mp4`. When you record your own version, fol
 - [ ] Overview: KPIs shown; remove Ligue 1 and add it back.
 - [ ] Leagues & Teams: switch the title-race metric; switch league to La Liga.
 - [ ] Scouting Center: minimum minutes slider, Position group = Forward, search "Vardy", player roles, shot map.
-- [ ] Match Center: team = Leicester City, pick a match, xG race, shot map, pass network.
+- [ ] Match Center: team = Leicester City, pick a match, match stats, shot map, xG race. (The pass network is on Leagues & Teams.)
 - [ ] xG Analytics: model comparison, calibration, feature effects.
 - [ ] Data Quality: cleaning rules R1–R10, missing values.
 - [ ] Findings: the five findings and the limitations.
