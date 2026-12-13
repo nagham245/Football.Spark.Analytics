@@ -59,7 +59,7 @@ section('Introduction');
   T(s, 'BIG DATA PROJECT · 2015/16 SEASON', { x: 0.9, y: 1.3, w: 8, h: 0.4, fontSize: 14, bold: true, color: LIME, charSpacing: 3 });
   T(s, 'Football Spark Analytics', { x: 0.9, y: 1.8, w: 6.3, h: 1.2, fontSize: 44, bold: true, color: WHITE });
   T(s, 'Four European leagues, 5.32 million match events, processed with Apache Spark, modelled with Spark MLlib and explored in an interactive dashboard', { x: 0.9, y: 3.15, w: 6.2, h: 1.3, fontSize: 18, color: MUTED });
-  T(s, 'Team: Member 1 · Member 2 · Member 3 · Member 4 · Member 5', { x: 0.9, y: 6.2, w: 7, h: 0.4, fontSize: 14, color: MUTED });
+  T(s, 'Team: Nagham Hassan · Ahmed Hesham · Nour Mohie · Seif Adel · Mohamed Yehia', { x: 0.9, y: 6.2, w: 7, h: 0.4, fontSize: 14, color: MUTED });
   shot(s, 'dashboard_overview', 7.4, 2.0, 5.3);
   s.addNotes('Welcome. Our project is Football Spark Analytics. We took the complete public event data of four top European leagues for the 2015/16 season, about 5.3 million events, processed it with Apache Spark, trained two Spark MLlib models, and built a seven-page dashboard. In the next 15 minutes we explain the data, the pipeline, the analysis, the models and the dashboard, and then show it live.');
 }
