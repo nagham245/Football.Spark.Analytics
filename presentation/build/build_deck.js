@@ -296,9 +296,9 @@ section('Conclusion');
   bullets(s, ['Add more seasons and leagues', 'Use tracking data for richer xG features', 'Run on a real Spark cluster', 'Models for passes and defensive actions (xT, OBV-style)', 'Add licensed club crests'], { x: 7.1, y: 2.35, w: 5.3, h: 3.9, fontSize: 16 });
 }
 {
-  const s = slide('Team and responsibilities', 'Our team of five split the work by pipeline stage. Member 1 handled dataset collection and preprocessing. Member 2 the Spark architecture and data pipeline. Member 3 the exploratory analysis and findings. Member 4 machine learning and player clustering. Member 5 the dashboard, integration, testing and this presentation. Each of us can explain our own part in detail, and each part connects to the next.');
-  const team = [['Member 1', 'Dataset collection and preprocessing'], ['Member 2', 'Spark architecture and data pipeline'], ['Member 3', 'EDA and analytical findings'],
-    ['Member 4', 'Machine Learning and player clustering'], ['Member 5', 'Dashboard, integration, testing, and presentation']];
+  const s = slide('Team and responsibilities', 'Our team of five split the work by pipeline stage. Nagham Hassan handled dataset collection and preprocessing. Ahmed Hesham the Spark architecture and data pipeline. Nour Mohie the exploratory analysis and findings. Seif Adel machine learning and player clustering. Mohamed Yehia the dashboard, integration, testing and this presentation. Each of us can explain our own part in detail, and each part connects to the next.');
+  const team = [['Nagham Hassan', 'Dataset collection and preprocessing'], ['Ahmed Hesham', 'Spark architecture and data pipeline'], ['Nour Mohie', 'EDA and analytical findings'],
+    ['Seif Adel', 'Machine Learning and player clustering'], ['Mohamed Yehia', 'Dashboard, integration, testing, and presentation']];
   const cols = [LG.PL, LG.LL, LG.SA, LG.L1, LIME];
   team.forEach(([n, r], i) => {
     const x = 0.6 + i * 2.45;
@@ -308,7 +308,6 @@ section('Conclusion');
     T(s, n, { x: x + 0.15, y: 3.35, w: 1.95, h: 0.45, fontSize: 18, bold: true, color: WHITE, align: 'center' });
     T(s, r, { x: x + 0.15, y: 3.9, w: 1.95, h: 1.3, fontSize: 14, color: MUTED, align: 'center' });
   });
-  T(s, 'Replace “Member 1–5” with your names before presenting.', { x: 0.6, y: 5.8, w: 12, h: 0.4, fontSize: 12, color: MUTED });
 }
 {
   const s = pres.addSlide({ masterName: 'BLANKDARK', sectionTitle: sec });
