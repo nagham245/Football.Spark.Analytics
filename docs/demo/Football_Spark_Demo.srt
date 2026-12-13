@@ -1,0 +1,211 @@
+1
+00:00:00,039 --> 00:00:09,039
+This demo walks through the Football Spark Analytics dashboard: 7 pages built on gold tables produced by a PySpark pipeline.
+
+2
+00:00:09,046 --> 00:00:19,046
+The pipeline: raw StatsBomb JSON → bronze Parquet → silver (cleaned, rules R1–R10) → gold analytics tables, all in Spark (local[*]).
+
+3
+00:00:19,054 --> 00:00:29,054
+Spark MLlib trains an expected-goals (xG) model and a KMeans player-role clustering. The dashboard only reads the gold Parquet with pandas.
+
+4
+00:00:29,063 --> 00:00:36,063
+The dashboard is started with streamlit run dashboard/app.py and opens at http://localhost:8501.
+
+5
+00:00:44,203 --> 00:00:54,203
+Overview: headline KPIs for everything in view: matches, goals, goals per match, shots, conversion and pass completion.
+
+6
+00:00:54,213 --> 00:01:02,213
+The sidebar holds navigation for the 7 pages and a global league filter that every page respects.
+
+7
+00:01:05,264 --> 00:01:15,264
+Per-league cards and the league comparison: La Liga scores most (2.74 goals per match), Ligue 1 least (2.52).
+
+8
+00:01:18,303 --> 00:01:26,303
+Further down: the season summary charts, all computed by Spark in the gold layer.
+
+9
+00:01:28,353 --> 00:01:31,353
+Interaction: remove Ligue 1 from the league filter and the KPIs recompute instantly.
+
+10
+00:01:36,271 --> 00:01:43,271
+Now the numbers cover only Premier League, La Liga and Serie A.
+
+11
+00:01:50,155 --> 00:01:56,155
+Ligue 1 is added back, so all four leagues are in view again.
+
+12
+00:02:01,824 --> 00:02:11,824
+Leagues & Teams: the league table rebuilt from events with Spark SQL (RANK() OVER), plus the title race.
+
+13
+00:02:11,835 --> 00:02:18,835
+Premier League 2015/16: Leicester City champions with 81 points.
+
+14
+00:02:21,878 --> 00:02:31,878
+The title-race chart uses window functions over matchdays. Its metric can be switched: cumulative points, position, form, xG difference.
+
+15
+00:02:36,273 --> 00:02:42,273
+Switched to league position by matchday.
+
+16
+00:02:46,623 --> 00:02:54,623
+And rolling xG difference over the last 5 matches, a measure of chance quality, not just results.
+
+17
+00:03:00,571 --> 00:03:08,571
+Switch league to La Liga: Barcelona champions with 91 points.
+
+18
+00:03:12,679 --> 00:03:22,679
+Team-level stats: home vs away, xG for and against. Home win rate ranges from 41.3% (Premier League) to 48.2% (La Liga).
+
+19
+00:03:26,255 --> 00:03:35,255
+Points correlate with xG difference at r = 0.889, far more than with possession (r = 0.639).
+
+20
+00:03:40,934 --> 00:03:49,934
+Scouting Center: 2,681 player-seasons, aggregated in Spark from events and minutes played.
+
+21
+00:03:50,774 --> 00:03:53,774
+Filter: raise minimum minutes so small samples drop out.
+
+22
+00:03:58,441 --> 00:04:03,441
+The player count updates with the filter.
+
+23
+00:04:09,437 --> 00:04:17,437
+Filter: Position group = Forward. The top-15 chart ranks forwards by the chosen metric.
+
+24
+00:04:19,954 --> 00:04:29,954
+Top scorers 2015/16: Suárez 40, Higuaín 36, Ibrahimović 36. The chart and table follow every filter.
+
+25
+00:04:36,534 --> 00:04:43,534
+Search: typing Vardy narrows the list to one player.
+
+26
+00:04:50,122 --> 00:05:01,122
+Player roles: KMeans (Spark MLlib) on per-90 features. k = 3 was chosen by silhouette (0.407): clusters of 479, 481 and 291 players.
+
+27
+00:05:04,694 --> 00:05:10,694
+Shot map for one player: every shot with its xG and outcome.
+
+28
+00:05:18,018 --> 00:05:26,018
+Pick a player from the list to see that player’s shots on the pitch.
+
+29
+00:05:31,687 --> 00:05:40,687
+Match Center: relive any of the 1,517 matches: score, xG race, shot map and pass network.
+
+30
+00:05:46,680 --> 00:05:51,680
+Filter by team: Leicester City.
+
+31
+00:05:57,646 --> 00:06:04,646
+Choose a match from the list. Everything below is recalculated for that match.
+
+32
+00:06:07,703 --> 00:06:16,703
+xG race: cumulative expected goals minute by minute, with goals marked.
+
+33
+00:06:19,746 --> 00:06:28,746
+Shot map: shot size shows xG. Shots come from the silver shots table (37,888 shots in total).
+
+34
+00:06:31,784 --> 00:06:40,784
+Pass network: average positions and pass links between team-mates, from 1.48 M passes.
+
+35
+00:06:46,454 --> 00:06:56,454
+xG Analytics: the Spark MLlib expected-goals model. Logistic Regression, Random Forest and GBT were compared.
+
+36
+00:06:56,464 --> 00:07:06,464
+Train/test split by match (no leakage): 29,980 training shots from 1,215 matches, 7,508 test shots from 302 matches.
+
+37
+00:07:06,473 --> 00:07:17,473
+Selected by test log loss: Logistic Regression, ROC-AUC 0.800, log loss 0.2564, Brier 0.0726. StatsBomb’s own xG: AUC 0.811.
+
+38
+00:07:20,548 --> 00:07:29,548
+Model comparison chart: all three models beat the baseline (AUC 0.500, log loss 0.3169).
+
+39
+00:07:32,608 --> 00:07:42,608
+Calibration: predicted probability vs actual goal rate. Close to the diagonal means probabilities can be trusted.
+
+40
+00:07:45,650 --> 00:07:54,650
+Feature effects: distance, angle, opponents in the shooting cone, body part, and shot type.
+
+41
+00:08:01,059 --> 00:08:08,059
+The model run selector switches between saved model reports.
+
+42
+00:08:13,713 --> 00:08:23,713
+Data Quality: what the cleaning stage did, counted per league: 5,321,459 events in, 1,517 matches checked.
+
+43
+00:08:26,766 --> 00:08:37,766
+Cleaning rules R1–R10: clipping off-pitch coordinates, de-duplicating events, standardising team names, checking scores against goals.
+
+44
+00:08:40,816 --> 00:08:50,816
+Missing-value report per column and league, and the score-mismatch check that compares each reported score with the goals counted from events.
+
+45
+00:08:53,863 --> 00:09:01,863
+These reports are written by the pipeline, not by the dashboard, so they are reproducible.
+
+46
+00:09:07,794 --> 00:09:14,794
+The report selector switches between quality reports of different pipeline runs.
+
+47
+00:09:20,444 --> 00:09:29,444
+Findings: what the 2015/16 season tells us, every statement computed from the gold tables.
+
+48
+00:09:29,454 --> 00:09:37,454
+1. Chance quality explains the table: points vs xG difference r = 0.889.
+
+49
+00:09:40,524 --> 00:09:52,524
+2. Distance decides goals: conversion 44.7% from 0–6 yd vs 2.3% from 25+ yd. 3. 44.1% conversion with no opponent in the cone vs 4.5% with 3+.
+
+50
+00:09:55,564 --> 00:10:05,564
+4. Home advantage is real in all four leagues. 5. Late goals: 918 goals came in minutes 75–90+.
+
+51
+00:10:08,606 --> 00:10:17,606
+Limitations: one season, free open data (Ligue 1 has 377 of 380 matches), and xG without tracking data.
+
+52
+00:10:23,275 --> 00:10:34,275
+Summary: Spark for heavy processing (5.3 M events), MLlib for xG and roles, Streamlit for exploration. 118 automated tests pass.
+
+53
+00:10:34,285 --> 00:10:39,285
+Thank you. Questions?

@@ -1,5 +1,7 @@
 # Defense preparation guide
 
+> For the final defense use [`FINAL_DEMO_GUIDE.md`](FINAL_DEMO_GUIDE.md), [`PROJECT_MASTER_GUIDE.md`](PROJECT_MASTER_GUIDE.md), [`TEAM_TASK_DISTRIBUTION.md`](TEAM_TASK_DISTRIBUTION.md) and [`INDIVIDUAL_DEFENSE_PREPARATION.md`](INDIVIDUAL_DEFENSE_PREPARATION.md). This earlier guide is kept for reference.
+
 For the presentation (5 marks) and the individual defense (5 marks per student). Every number here comes
 from the committed reports; the file is named next to it so you can open it if asked.
 

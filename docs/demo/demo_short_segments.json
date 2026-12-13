@@ -1,0 +1,129 @@
+[
+ {
+  "scene": "intro",
+  "en": "This is Football Spark Analytics, our big data project.",
+  "ar": "هذا مشروع Football Spark Analytics، مشروعنا في مادة البيانات الضخمة (Big Data)."
+ },
+ {
+  "en": "We processed the complete event data of four European leagues for the 2015/16 season: 1,517 matches and 5.3 million events.",
+  "ar": "عالجنا بيانات الأحداث الكاملة لأربعة دوريات أوروبية في موسم 2015/16: ‏1,517 مباراة و5.3 مليون حدث."
+ },
+ {
+  "en": "The source is StatsBomb Open Data: 3,038 nested JSON files, about 4.3 gigabytes.",
+  "ar": "مصدر البيانات هو StatsBomb Open Data: ‏3,038 ملف JSON متداخل، بحجم 4.3 جيجابايت تقريبًا."
+ },
+ {
+  "scene": "pipeline",
+  "en": "Apache Spark does all the heavy processing, in a medallion pipeline.",
+  "ar": "يقوم Apache Spark بكل المعالجة الثقيلة، من خلال pipeline على نمط medallion."
+ },
+ {
+  "en": "Bronze reads the raw JSON with stored schemas and writes partitioned Parquet.",
+  "ar": "مرحلة Bronze تقرأ ملفات JSON الخام باستخدام schemas محفوظة، وتكتبها بصيغة Parquet مقسّمة (partitioned)."
+ },
+ {
+  "en": "Silver applies ten cleaning rules, R1 to R10, and builds clean events, shots, passes and matches.",
+  "ar": "مرحلة Silver تطبّق عشر قواعد تنظيف من R1 إلى R10، وتبني جداول نظيفة للأحداث والتسديدات والتمريرات والمباريات."
+ },
+ {
+  "en": "Gold aggregates them into analytics tables, using Spark SQL, window functions and broadcast joins.",
+  "ar": "مرحلة Gold تجمّعها في جداول تحليلية باستخدام Spark SQL و window functions و broadcast joins."
+ },
+ {
+  "en": "Spark MLlib then trains an expected goals model and a KMeans player clustering.",
+  "ar": "بعد ذلك يدرّب Spark MLlib نموذج الأهداف المتوقعة (xG) ونموذج KMeans لتجميع اللاعبين."
+ },
+ {
+  "scene": "code",
+  "en": "This is real code from our project. The league table is built with Spark SQL, ranking teams with RANK over a window partitioned by league.",
+  "ar": "هذا كود حقيقي من مشروعنا: جدول الدوري يُبنى بـ Spark SQL، ويرتّب الفرق باستخدام RANK على window مقسّمة حسب الدوري."
+ },
+ {
+  "en": "We also measured our choices. Reading Parquet took 0.43 seconds, against 3.16 seconds for the raw JSON.",
+  "ar": "وقمنا أيضًا بقياس اختياراتنا: قراءة Parquet استغرقت 0.43 ثانية، مقابل 3.16 ثانية لملفات JSON الخام."
+ },
+ {
+  "scene": "overview",
+  "en": "The dashboard is built with Streamlit. It reads only the gold tables, so it never needs to run Spark.",
+  "ar": "لوحة التحكم (dashboard) مبنية بـ Streamlit، وتقرأ جداول Gold فقط، لذلك لا تحتاج إلى تشغيل Spark."
+ },
+ {
+  "en": "The Overview shows the headline numbers: 1,517 matches, 3,997 goals, and 2.63 goals per match.",
+  "ar": "صفحة Overview تعرض الأرقام الرئيسية: ‏1,517 مباراة، و3,997 هدفًا، و2.63 هدف في المباراة."
+ },
+ {
+  "action": "removeL1",
+  "en": "The league filter applies to every page. Removing Ligue 1 recalculates every figure instantly.",
+  "ar": "فلتر الدوريات يُطبَّق على كل الصفحات، وعند إزالة Ligue 1 تُعاد حسابات كل الأرقام فورًا."
+ },
+ {
+  "action": "restoreL1",
+  "scene": "teams",
+  "en": "Leagues and Teams rebuilds the final table from the events. Leicester City are champions with 81 points.",
+  "ar": "صفحة Leagues & Teams تعيد بناء جدول الترتيب النهائي من الأحداث: Leicester City بطلًا برصيد 81 نقطة."
+ },
+ {
+  "action": "xgdiff",
+  "en": "The title race can also be shown as rolling expected goals difference.",
+  "ar": "ويمكن أيضًا عرض سباق اللقب بفارق الأهداف المتوقعة (xG difference) المتحرك."
+ },
+ {
+  "action": "scrollCorr",
+  "en": "Our main finding: across all 80 teams, final points correlate with expected goals difference at 0.889, but with possession only at 0.639. For the Premier League alone, it is 0.90.",
+  "ar": "أهم نتيجة توصلنا إليها: عبر الفرق الثمانين، ترتبط النقاط النهائية بفارق xG بمعامل 0.889، بينما ترتبط بالاستحواذ بمعامل 0.639 فقط. وفي الدوري الإنجليزي وحده يصل المعامل إلى 0.90."
+ },
+ {
+  "scene": "players",
+  "action": "scoutFilters",
+  "en": "The Scouting Center covers 2,681 player-seasons. Here we raise the minimum minutes and keep only forwards.",
+  "ar": "صفحة Scouting Center تغطي 2,681 لاعبًا في الموسم. هنا نرفع الحد الأدنى للدقائق ونُبقي المهاجمين فقط."
+ },
+ {
+  "en": "Suárez leads with 40 goals, ahead of Higuaín and Ibrahimović with 36.",
+  "ar": "يتصدّر Suárez برصيد 40 هدفًا، يليه Higuaín و Ibrahimović برصيد 36 هدفًا لكل منهما."
+ },
+ {
+  "action": "scrollRoles",
+  "en": "Player roles come from KMeans clustering. Three clusters gave the best silhouette score, 0.407.",
+  "ar": "أدوار اللاعبين ناتجة عن تجميع KMeans، وأعطى عدد ثلاث مجموعات أفضل silhouette score وهو 0.407."
+ },
+ {
+  "scene": "match",
+  "action": "matchPick",
+  "en": "The Match Center replays any match: the score, the match stats, the shot map, and the expected goals race.",
+  "ar": "صفحة Match Center تعيد عرض أي مباراة: النتيجة، وإحصائيات المباراة، وخريطة التسديدات، وسباق الأهداف المتوقعة (xG race)."
+ },
+ {
+  "scene": "model",
+  "en": "Our expected goals model was trained on 37,488 shots, split by match, so no match appears in both training and test data.",
+  "ar": "درّبنا نموذج xG على 37,488 تسديدة، وقسّمنا البيانات حسب المباراة حتى لا تظهر أي مباراة في بيانات التدريب والاختبار معًا."
+ },
+ {
+  "en": "Logistic Regression was selected, with a ROC AUC of 0.800, close to StatsBomb's own model at 0.811.",
+  "ar": "اخترنا Logistic Regression بقيمة ROC-AUC تساوي 0.800، وهي قريبة من نموذج StatsBomb نفسه (0.811)."
+ },
+ {
+  "action": "scrollCalib",
+  "en": "The calibration curve shows that the predicted probabilities follow the real goal rates.",
+  "ar": "منحنى المعايرة (calibration) يوضّح أن الاحتمالات المتوقعة تتبع معدلات التهديف الحقيقية."
+ },
+ {
+  "scene": "quality",
+  "en": "Data Quality shows what each cleaning rule changed, per league. For example, goals counted from the events matched every final score.",
+  "ar": "صفحة Data Quality تعرض ما غيّرته كل قاعدة تنظيف في كل دوري؛ مثلًا، الأهداف المحسوبة من الأحداث طابقت كل النتائج النهائية."
+ },
+ {
+  "scene": "findings",
+  "en": "Findings sums up the season. Distance decides goals: 44.7 percent of shots from inside six yards are scored, but only 2.3 percent from beyond twenty-five.",
+  "ar": "صفحة Findings تلخّص الموسم: المسافة تحسم الأهداف، فـ 44.7% من التسديدات داخل 6 ياردات تتحول إلى أهداف، مقابل 2.3% فقط من أبعد من 25 ياردة."
+ },
+ {
+  "scene": "end",
+  "en": "To conclude: Spark processed 5.3 million events, MLlib gave us an accurate expected goals model, and the dashboard makes everything explorable.",
+  "ar": "في الختام: عالج Spark ‏5.3 مليون حدث، ومنحنا MLlib نموذج xG دقيقًا، وجعلت لوحة التحكم كل النتائج قابلة للاستكشاف."
+ },
+ {
+  "en": "Thank you.",
+  "ar": "شكرًا لكم."
+ }
+]
