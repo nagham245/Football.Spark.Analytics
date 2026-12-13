@@ -296,8 +296,8 @@ section('Conclusion');
   bullets(s, ['Add more seasons and leagues', 'Use tracking data for richer xG features', 'Run on a real Spark cluster', 'Models for passes and defensive actions (xT, OBV-style)', 'Add licensed club crests'], { x: 7.1, y: 2.35, w: 5.3, h: 3.9, fontSize: 16 });
 }
 {
-  const s = slide('Team and responsibilities', 'Our team of five split the work by pipeline stage. Nagham Hassan handled dataset collection and preprocessing. Ahmed Hesham the Spark architecture and data pipeline. Nour Mohie the exploratory analysis and findings. Seif Adel machine learning and player clustering. Mohamed Yehia the dashboard, integration, testing and this presentation. Each of us can explain our own part in detail, and each part connects to the next.');
-  const team = [['Nagham Hassan', 'Dataset collection and preprocessing'], ['Ahmed Hesham', 'Spark architecture and data pipeline'], ['Nour Mohie', 'EDA and analytical findings'],
+  const s = slide('Team and responsibilities', 'Our team of five split the work by pipeline stage. Nagham Hassan handled data preprocessing and Spark data processing. Ahmed Hesham the Spark architecture and data pipeline. Nour Mohie the exploratory analysis and findings. Seif Adel machine learning and player clustering. Mohamed Yehia the dashboard, integration, testing and this presentation. Each of us can explain our own part in detail, and each part connects to the next.');
+  const team = [['Nagham Hassan', 'Data Preprocessing & Spark Data Processing'], ['Ahmed Hesham', 'Spark architecture and data pipeline'], ['Nour Mohie', 'EDA and analytical findings'],
     ['Seif Adel', 'Machine Learning and player clustering'], ['Mohamed Yehia', 'Dashboard, integration, testing, and presentation']];
   const cols = [LG.PL, LG.LL, LG.SA, LG.L1, LIME];
   team.forEach(([n, r], i) => {
